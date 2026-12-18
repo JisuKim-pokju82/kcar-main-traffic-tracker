@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>K Car 통합 메인 개편(12/23) 전후 트래픽 모니터링 대시보드</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+  <script src="./data/amplitude_uv_data.js"></script>
+  <style>
+    :root {
+      --kcar-red: #E51937;
+      --kcar-red-soft: #FFF1F3;
+      --kcar-dark: #14171F;
+      --bg: #F5F7FA;
+      --card: #FFFFFF;
+      --border: #E5E8EE;
+      --text: #1A1E27;
+      --muted: #646E82;
+      --up: #0E9F6E;
+      --up-bg: #ECFDF5;
+      --down: #DC2626;
+      --down-bg: #FEF2F2;
+      --warn-red: #DC2626;
+      --warn-bg: #FFF1F2;
+      --warn-border: #FDA4AF;
+      --blue: #2563EB;
+      --blue-bg: #EFF6FF;
+      --amber: #D97706;
+      --amber-bg: #FFFBEB;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      background: var(--kcar-red);
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      letter-spacing: -0.3px;
+    }
+    .brand-title h1 { font-size: 17.5px; font-weight: 700; color: var(--kcar-dark); letter-spacing: -0.4px; }
+    .brand-title p { font-size: 12px; color: var(--muted); }
+    .topbar-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+    }
+    .pill.live { background: var(--kcar-red-soft); border-color: #FECDD3; color: var(--kcar-red); }
+    .pill.status-post { background: var(--up-bg); border-color: #A7F3D0; color: var(--up); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+    .btn:hover:not(:disabled) { background: #F8FAFC; border-color: #CBD5E1; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn.query-btn {
+      background: var(--kcar-red);
+      color: #fff;
+      border-color: var(--kcar-red);
+      box-shadow: 0 2px 6px rgba(229, 25, 55, 0.25);
+    }
+    .btn.query-btn:hover:not(:disabled) { background: #C8142E; border-color: #C8142E; }
+    .spinner {
+      width: 13px; height: 13px;
+      border: 2px solid rgba(255,255,255,0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .75s linear infinite;
+      display: none;
+    }
+    .btn.loading .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .container { max-width: 1440px; margin: 0 auto; padding: 20px 24px 60px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--kcar-dark);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      z-index: 100;
+      display: none;
+    }
+    .toast.show { display: block; }
+
+    /* Warning Alert Banner */
+    .warning-banner {
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn-border);
+      border-left: 5px solid var(--warn-red);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .warning-banner.show { display: block; }
+    .warning-banner-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .warning-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--warn-red);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .warning-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .warn-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid var(--warn-border);
+      color: #991B1B;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .warn-chip:hover { background: #FFE4E6; }
+
+    /* Filter Bar */
+    .filter-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .filter-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .filter-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    .seg-btn {
+      padding: 5px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .seg-btn:hover { color: var(--text); border-color: #CBD5E1; }
+    .seg-btn.active { background: var(--kcar-dark); color: #fff; border-color: var(--kcar-dark); }
+    .seg-btn.active-red { background: var(--kcar-red); color: #fff; border-color: var(--kcar-red); }
+    .seg-btn.active-warn { background: #DC2626; color: #fff; border-color: #DC2626; }
+    .toggle-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card.accent-red::before {
+      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--kcar-red);
+    }
+    .kpi-card.kpi-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+    }
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .kpi-label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+    .kpi-val { font-size: 25px; font-weight: 800; color: var(--kcar-dark); letter-spacing: -0.6px; margin-bottom: 4px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge.direct { background: var(--blue-bg); color: var(--blue); }
+    .badge.indirect { background: var(--amber-bg); color: var(--amber); }
+    .badge.new-svc { background: var(--kcar-red-soft); color: var(--kcar-red); }
+    .badge.up { background: var(--up-bg); color: var(--up); }
+    .badge.down { background: var(--down-bg); color: var(--down); }
+    .badge.warning {
+      background: #DC2626;
+      color: #FFFFFF;
+      box-shadow: 0 1px 4px rgba(220, 38, 38, 0.35);
+    }
+    .badge.neutral { background: #F1F5F9; color: #475569; }
+
+    /* Cards / Sections */
+    .grid-2 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 16px; }
+    @media (max-width: 1120px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .grid-2 .card { margin-bottom: 0; }
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .card-title { font-size: 15px; font-weight: 700; color: var(--kcar-dark); }
+    .card-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .chart-box { position: relative; height: 330px; width: 100%; }
+    .chart-box-sm { position: relative; height: 290px; width: 100%; }
+
+    /* Series Chip Selector */
+    .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .series-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border);
+      background: #fff; font-size: 11.5px; font-weight: 600; color: var(--muted); cursor: pointer;
+    }
+    .series-chip.selected { color: var(--text); border-color: #94A3B8; background: #F8FAFC; }
+    .chip-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.8px; min-width: 1120px; }
+    thead th {
+      background: #F8FAFC; color: var(--muted); font-weight: 700; font-size: 11.8px;
+      text-align: left; padding: 11px 11px; border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    thead th.num, tbody td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tbody tr { border-bottom: 1px solid #F1F5F9; transition: background .12s; cursor: pointer; }
+    tbody tr:hover { background: #F8FAFC; }
+    tbody tr.selected-row { background: #F1F5F9; }
+    tbody tr.row-warning {
+      background: #FFF1F2 !important;
+      box-shadow: inset 4px 0 0 #DC2626;
+    }
+    tbody tr.row-warning:hover { background: #FFE4E6 !important; }
+    tbody td { padding: 10px 11px; vertical-align: middle; }
+    .page-name { font-weight: 700; color: var(--kcar-dark); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .event-code {
+      display: inline-block; font-size: 11px; color: #475569;
+      background: #F1F5F9; padding: 1px 6px; border-radius: 4px; margin-top: 2px;
+    }
+    .url-text { font-size: 11px; color: #64748B; word-break: break-all; max-width: 210px; }
+    .route-text { font-size: 11.8px; color: #334155; max-width: 205px; }
+    .sparkline { width: 92px; height: 24px; display: block; margin-left: auto; }
+
+    /* Drilldown Panel */
+    .drilldown-banner {
+      background: linear-gradient(135deg, #14171F 0%, #232A3B 100%);
+      color: #fff; border-radius: var(--radius); padding: 18px 22px; margin-bottom: 16px; display: none;
+    }
+    .drilldown-banner.open { display: block; }
+    .drill-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+    .drill-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
+    @media (max-width: 900px) { .drill-grid { grid-template-columns: 1fr; } }
+    .drill-box { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 14px; }
+
+    /* Gate Clicks Grid */
+    .gate-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+    .gate-item { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: #FAFBFC; }
+    .gate-item-name { font-size: 12px; font-weight: 700; color: var(--kcar-dark); margin-bottom: 4px; }
+    .gate-item-val { font-size: 19px; font-weight: 800; color: var(--kcar-red); }
+    .gate-item-sub { font-size: 11px; color: var(--muted); }
+
+    .notice {
+      background: #F8FAFC; border: 1px solid var(--border); border-left: 4px solid var(--kcar-dark);
+      border-radius: 10px; padding: 13px 16px; font-size: 12px; color: #334155; margin-top: 12px; line-height: 1.65;
+    }
+    .notice code {
+      background: #E2E8F0; padding: 2px 6px; border-radius: 4px;
+      font-family: Consolas, monospace; font-size: 11.5px; color: #0F172A;
+    }
+
+    /* Appendix Daily Matrix */
+    .matrix-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      max-height: 540px;
+    }
+    .matrix-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 12px;
+      min-width: 900px;
+    }
+    .matrix-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #F8FAFC;
+      border-bottom: 1px solid var(--border);
+      padding: 9px 10px;
+      text-align: right;
+      white-space: nowrap;
+      font-size: 11.5px;
+    }
+    .matrix-table thead th.sticky-col,
+    .matrix-table tbody td.sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 6;
+      text-align: left;
+      background: #FFFFFF;
+      border-right: 1px solid var(--border);
+      min-width: 195px;
+      max-width: 220px;
+    }
+    .matrix-table thead th.sticky-col {
+      z-index: 8;
+      background: #F8FAFC;
+    }
+    .matrix-table thead th.post-col {
+      background: #FFF1F2;
+      color: #BE123C;
+      border-bottom: 2px solid #E51937;
+    }
+    .matrix-table tbody td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #F1F5F9;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .matrix-table tbody td.cell-warn {
+      background: #FFF1F2;
+      color: #DC2626;
+      font-weight: 800;
+    }
+    .matrix-table tbody td.cell-post {
+      background: #FAFAFC;
+    }
+    .runlog-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .runlog-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: #334155;
+    }
+    .runlog-chip.cloud {
+      background: #ECFDF5;
+      border-color: #A7F3D0;
+      color: #065F46;
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo">K Car</div>
+      <div class="brand-title">
+        <h1>통합 메인 개편(12/23) 전후 트래픽 모니터링 대시보드</h1>
+        <p id="metaDesc">Amplitude Daily Unique Users (UV) · 개편 전 2주 기준(12/09~12/22)</p>
+      </div>
+    </div>
+    <div class="topbar-meta">
+      <span id="launchStatusPill" class="pill live"><span class="dot"></span> 12/23 개편 전</span>
+      <span id="updatedAtPill" class="pill">갱신: -</span>
+      <button class="btn query-btn" id="btnRefreshLive" title="캐시에 없는 신규 날짜와 오늘 수치만 Amplitude에서 빠르게 조회합니다">
+        <span class="spinner"></span>
+        <span class="btn-label">조회 (신규·당일)</span>
+      </button>
+      <button class="btn" id="btnExportCsv">CSV</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- Warning Alert Banner -->
+  <section class="warning-banner" id="warningBanner">
+    <div class="warning-banner-head">
+      <div class="warning-title" id="warningBannerTitle">⚠ 트래픽 급변 Warning 감지</div>
+      <span id="warningBannerSub" style="font-size:12px; color:#991B1B; font-weight:600;"></span>
+    </div>
+    <div class="warning-chips" id="warningChips"></div>
+  </section>
+
+  <!-- Filter Bar -->
+  <section class="filter-bar">
+    <div class="filter-row">
+      <div class="filter-group">
+        <span class="filter-label">플랫폼</span>
+        <button class="seg-btn active" data-platform="ALL">전체</button>
+        <button class="seg-btn" data-platform="Web">Web</button>
+        <button class="seg-btn" data-platform="Android">Android</button>
+        <button class="seg-btn" data-platform="iOS">iOS</button>
+      </div>
+
+      <div class="filter-group">
+        <span class="filter-label">비교 기준 (요일 편차 대응)</span>
+        <button class="seg-btn active" data-compare="AVG_14D">개편 전 2주 일평균 (12/09~12/22)</button>
+        <button class="seg-btn" data-compare="SAME_DOW">동일 요일 평균 대비</button>
+      </div>
+
+      <div class="filter-group">
+        <span class="filter-label">Warning 기준</span>
+        <button class="seg-btn" data-warn="15">±15%</button>
+        <button class="seg-btn active-warn" data-warn="20">±20%</button>
+        <button class="seg-btn" data-warn="30">±30%</button>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <div class="filter-group">
+        <span class="filter-label">개편 영향 구분</span>
+        <button class="seg-btn active-red" data-scope="ALL">전체 (19)</button>
+        <button class="seg-btn" data-scope="WARNING_ONLY">⚠ Warning 항목만</button>
+        <button class="seg-btn" data-scope="DIRECT">통합메인 직결</button>
+        <button class="seg-btn" data-scope="INDIRECT">1-Depth 하위 이동</button>
+        <button class="seg-btn" data-scope="MAIN_MENU">주요 메뉴</button>
+        <button class="seg-btn" data-scope="EVENT">이벤트·기획전</button>
+        <button class="seg-btn" data-scope="SERVICE">주요 서비스</button>
+      </div>
+
+      <div class="filter-group">
+        <label class="toggle-wrap">
+          <input type="checkbox" id="chkExcludePartial" checked />
+          <span>오늘(진행 중) 평균 제외</span>
+        </label>
+        <label class="toggle-wrap" title="로컬 서버(대시보드_실행.bat) 환경에서 페이지를 열 때 당일 수치만 자동 조회합니다">
+          <input type="checkbox" id="chkAutoToday" />
+          <span>로딩 시 당일 자동 조회</span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- KPI Summary -->
+  <section class="kpi-grid" id="kpiGrid"></section>
+
+  <!-- Drilldown Selected Page Panel -->
+  <section class="drilldown-banner" id="drilldownPanel">
+    <div class="drill-head">
+      <div>
+        <span id="drillBadge" class="badge direct" style="margin-right:8px;">-</span>
+        <strong id="drillTitle" style="font-size:17px;">-</strong>
+        <div id="drillSubtitle" style="font-size:12px; color:#CBD5E1; margin-top:3px;">-</div>
+      </div>
+      <button class="btn" id="btnCloseDrill" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.2);">닫기 ✕</button>
+    </div>
+    <div class="drill-grid">
+      <div class="drill-box">
+        <div style="font-size:12.5px; font-weight:700; margin-bottom:8px; color:#E2E8F0;">일별 UV 추이 (플랫폼별 분해)</div>
+        <div style="height:220px; position:relative;"><canvas id="drillChart"></canvas></div>
+      </div>
+      <div class="drill-box" id="drillStatsBox"></div>
+    </div>
+  </section>
+
+  <!-- Charts Row -->
+  <section class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">랜딩페이지별 일별 UV 추이 (최근 2주~개편 후)</div>
+          <div class="card-desc">요일별 편차를 확인할 수 있도록 날짜에 요일이 표시됩니다 · 12/23(수) 기준선 자동 표시</div>
+        </div>
+        <div class="filter-group">
+          <button class="seg-btn" data-preset="TOP_MENU">주요 메뉴</button>
+          <button class="seg-btn" data-preset="EVENTS">이벤트·기획전</button>
+          <button class="seg-btn" data-preset="SERVICES">주요 서비스</button>
+          <button class="seg-btn" data-preset="RENT">렌트 3종</button>
+        </div>
+      </div>
+      <div class="chip-list" id="seriesChips"></div>
+      <div class="chart-box"><canvas id="trendChart"></canvas></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">2주 일평균 UV 순위 & 개편 영향</div>
+          <div class="card-desc">파랑: 통합메인 직결 / 주황: 1-Depth 하위 이동 / 빨강: Warning 급변</div>
+        </div>
+      </div>
+      <div class="chart-box-sm"><canvas id="barChart"></canvas></div>
+    </div>
+  </section>
+
+  <!-- Landing Page Comparison Table -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">랜딩페이지별 개편 전후 UV 트래킹 테이블 (개편 전 2주 기준: 12/09 ~ 12/22)</div>
+        <div class="card-desc">전후 증감폭(개편 전에는 전일 vs 2주 기준)이 Warning 임계값(±<span id="descWarnPct">20</span>%) 이상이면 <strong>붉은색 경고</strong>로 강조됩니다.</div>
+      </div>
+      <div id="tableSummaryCount" style="font-size:12.5px; color:var(--muted); font-weight:600;"></div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>구분</th>
+            <th>랜딩페이지 / Amplitude 이벤트</th>
+            <th>통합메인 연결</th>
+            <th>기존 진입 → 신규 진입</th>
+            <th class="num" id="thPreLabel">개편 전 2주 평균<br/>(12/09~12/22)</th>
+            <th class="num">개편 후 평균<br/>(12/23~)</th>
+            <th class="num" id="thDeltaLabel">전후 증감<br/>(Δ% / Warning)</th>
+            <th class="num">전일 UV<br/><span id="thPrevDate" style="font-weight:500;"></span></th>
+            <th class="num">당일 UV<br/><span id="thTodayDate" style="font-weight:500;"></span></th>
+            <th class="num">추이 (Sparkline)</th>
+          </tr>
+        </thead>
+        <tbody id="landingTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- New Integrated Main Gate Clicks -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">신규 통합메인 전용 클릭 이벤트 (`통합메인] ...`)</div>
+        <div class="card-desc">12/23 오픈 직후 게이트 페이지 내 각 버튼 클릭 UV를 함께 모니터링합니다.</div>
+      </div>
+    </div>
+    <div class="gate-grid" id="gateClicksGrid"></div>
+  </section>
+
+  <!-- Appendix: Daily Raw Matrix & Cloud Auto-Sync Status -->
+  <section class="card" id="appendixSection">
+    <div class="card-header">
+      <div>
+        <div class="card-title">별첨 · 일자별 전체 UV 데이터 매트릭스 &amp; 매일 자동 수집 가동 현황</div>
+        <div class="card-desc">GitHub Actions 클라우드가 PC 없이 매일 3회(00:35 / 08:35 / 14:35 KST) 자동 수집·저장합니다. 2주 평균 대비 ±<span id="appendixWarnPct">20</span>% 이상 급변 셀은 붉은색 표시됩니다.</div>
+      </div>
+      <div class="filter-group">
+        <button class="seg-btn active" id="btnMatrixLatestFirst">최신 날짜 먼저</button>
+        <button class="seg-btn" id="btnMatrixChrono">과거순 (12/09→)</button>
+      </div>
+    </div>
+
+    <div class="matrix-wrap">
+      <table class="matrix-table" id="dailyMatrixTable"></table>
+    </div>
+
+    <div class="notice">
+      <strong>클라우드 자동 가동 이력 (최근 실행 로그)</strong>
+      <div class="runlog-list" id="runLogList"></div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  let DATA = window.AMPLITUDE_DASHBOARD_DATA;
+  if (!DATA) {
+    document.body.innerHTML = '<div style="padding:40px;font-family:sans-serif;"><h2>데이터 파일(data/amplitude_uv_data.js)을 찾을 수 없습니다.</h2><p>fetch_amplitude_data.ps1을 먼저 실행해 주세요.</p></div>';
+    return;
+  }
+
+  const LAUNCH_DATE = (DATA.meta && DATA.meta.launch_date) || '2026-12-23';
+  const BASELINE_START = (DATA.meta && DATA.meta.baseline_start) || '2026-12-09';
+  const DOW_KO = ['일', '월', '화', '수', '목', '금', '토'];
+  const PALETTE = [
+    '#E51937', '#2563EB', '#0E9F6E', '#D97706', '#7C3AED',
+    '#0891B2', '#DB2777', '#4F46E5', '#65A30D', '#EA580C',
+    '#0D9488', '#9333EA', '#E11D48', '#0284C7', '#CA8A04'
+  ];
+
+  const isLocalServer = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  const isHttp = location.protocol.startsWith('http');
+
+  let state = {
+    platform: 'ALL',
+    scope: 'ALL',
+    compareMode: 'AVG_14D', // AVG_14D | SAME_DOW
+    warnThreshold: 20,      // %
+    excludePartial: true,
+    matrixLatestFirst: true,
+    autoToday: localStorage.getItem('kcar_auto_today') === '1',
+    selectedIds: new Set(['car_search', 'direct_main', 'buy_home', 'rent_used', 'sell_home', 'mycar_main']),
+    drillId: null
+  };
+
+  let trendChartInstance = null;
+  let barChartInstance = null;
+  let drillChartInstance = null;
+
+  const fmt = (n) => (n === null || n === undefined || isNaN(n)) ? '-' : Math.round(n).toLocaleString('ko-KR');
+  const fmtPct = (v) => (v === null || v === undefined || isNaN(v)) ? '-' : `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`;
+
+  function getDow(dateStr) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    return new Date(y, m - 1, d).getDay();
+  }
+  function fmtDateWithDow(dateStr) {
+    if (!dateStr) return '-';
+    return `${dateStr.slice(5)}(${DOW_KO[getDow(dateStr)]})`;
+  }
+
+  function showToast(msg, duration = 2600) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.remove('show'), duration);
+  }
+
+  function getSeries(item) {
+    if (state.platform === 'ALL') return item.daily_total || [];
+    const p = (item.daily_platforms && item.daily_platforms[state.platform]) || [];
+    if (p.length === 0) return DATA.dates.map(() => 0);
+    return p;
+  }
+
+  // Compute 2-week baseline (12/09~12/22) vs Post (12/23~), plus Same-Day-of-Week baseline & Warning flag
+  function computeMetrics(item) {
+    const series = getSeries(item);
+    const dates = DATA.dates;
+    const lastIdx = dates.length - 1;
+    const prevIdx = Math.max(0, lastIdx - 1);
+
+    const preVals = [];
+    const preByDow = { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
+    const postPairs = [];
+
+    for (let i = 0; i < dates.length; i++) {
+      const d = dates[i];
+      if (state.excludePartial && i === lastIdx) continue;
+      const val = Number(series[i] || 0);
+      if (d >= BASELINE_START && d < LAUNCH_DATE) {
+        preVals.push(val);
+        preByDow[getDow(d)].push(val);
+      } else if (d >= LAUNCH_DATE) {
+        postPairs.push({ date: d, dow: getDow(d), val });
+      }
+    }
+
+    const avg = (arr) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
+    const preAvg14d = avg(preVals);
+    const postAvg = postPairs.length ? avg(postPairs.map(p => p.val)) : null;
+
+    // Same-DOW matched baseline for post dates (or for yesterday when pre-launch)
+    let baselineForCompare = preAvg14d;
+    let compareTarget = postAvg;
+    let compareType = 'POST_VS_PRE';
+
+    if (postPairs.length > 0) {
+      if (state.compareMode === 'SAME_DOW') {
+        const matchedBaselines = postPairs
+          .map(p => avg(preByDow[p.dow]))
+          .filter(v => v !== null);
+        if (matchedBaselines.length > 0) {
+          baselineForCompare = avg(matchedBaselines);
+        }
+      }
+    } else {
+      // Pre-launch mode: compare yesterday (latest complete day) against 2-week baseline (or same DOW)
+      compareType = 'PREV_VS_PRE';
+      compareTarget = Number(series[prevIdx] || 0);
+      if (state.compareMode === 'SAME_DOW') {
+        const prevDow = getDow(dates[prevIdx]);
+        const sameDowOther = [];
+        for (let i = 0; i < dates.length; i++) {
+          if (i === prevIdx || (state.excludePartial && i === lastIdx)) continue;
+          if (dates[i] >= BASELINE_START && dates[i] < LAUNCH_DATE && getDow(dates[i]) === prevDow) {
+            sameDowOther.push(Number(series[i] || 0));
+          }
+        }
+        if (sameDowOther.length > 0) baselineForCompare = avg(sameDowOther);
+      }
+    }
+
+    const deltaPct = (baselineForCompare && baselineForCompare > 0 && compareTarget !== null)
+      ? ((compareTarget - baselineForCompare) / baselineForCompare) * 100
+      : null;
+
+    // Exclude brand-new 0-baseline service (bike) from false warning before launch
+    const isWarning = (deltaPct !== null) && (baselineForCompare >= 50) && (Math.abs(deltaPct) >= state.warnThreshold);
+
+    return {
+      preAvg: baselineForCompare,
+      preAvg14d,
+      postAvg,
+      deltaPct,
+      compareType,
+      isWarning,
+      prevVal: Number(series[prevIdx] || 0),
+      todayVal: Number(series[lastIdx] || 0),
+      hasPost: postPairs.length > 0
+    };
+  }
+
+  function getFilteredItems() {
+    return DATA.items.filter(item => {
+      if (state.scope === 'WARNING_ONLY') return computeMetrics(item).isWarning;
+      if (state.scope === 'DIRECT') return item.new_direct;
+      if (state.scope === 'INDIRECT') return !item.new_direct;
+      if (state.scope === 'MAIN_MENU') return item.category === '주요 메뉴' || item.category === '기준 메인';
+      if (state.scope === 'EVENT') return item.category === '이벤트/기획전';
+      if (state.scope === 'SERVICE') return item.category === '주요 서비스';
+      return true;
+    });
+  }
+
+  function buildSparklineSvg(values, color) {
+    if (!values || values.length < 2) return '';
+    const w = 92, h = 24, pad = 2;
+    const max = Math.max(...values, 1);
+    const min = Math.min(...values, 0);
+    const span = (max - min) || 1;
+    const pts = values.map((v, i) => {
+      const x = pad + (i / (values.length - 1)) * (w - pad * 2);
+      const y = h - pad - ((v - min) / span) * (h - pad * 2);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+    return `<svg class="sparkline" viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="${pts}" /></svg>`;
+  }
+
+  function renderHeaderMeta() {
+    const dates = DATA.dates;
+    const hasPostData = dates.some(d => d >= LAUNCH_DATE);
+    const pill = document.getElementById('launchStatusPill');
+    if (hasPostData) {
+      pill.className = 'pill status-post';
+      pill.innerHTML = `<span class="dot"></span> 12/23 개편 후 전후 비교 중`;
+    } else {
+      const lastDate = new Date(dates[dates.length - 1]);
+      const launch = new Date(LAUNCH_DATE);
+      const diffDays = Math.ceil((launch - lastDate) / (1000 * 60 * 60 * 24));
+      pill.className = 'pill live';
+      pill.innerHTML = `<span class="dot"></span> 12/23 개편 D-${Math.max(0, diffDays)} · 2주 베이스라인`;
+    }
+    document.getElementById('updatedAtPill').textContent = `갱신: ${DATA.meta.generated_at}`;
+    document.getElementById('metaDesc').textContent =
+      `Amplitude Daily UV · 기준 기간: ${BASELINE_START} ~ 2026-12-22 (2주) · 보유 데이터: ${dates[0]} ~ ${dates[dates.length - 1]} (${dates.length}일)`;
+    document.getElementById('thPrevDate').textContent = fmtDateWithDow(dates[Math.max(0, dates.length - 2)]);
+    document.getElementById('thTodayDate').textContent = fmtDateWithDow(dates[dates.length - 1]);
+    document.getElementById('descWarnPct').textContent = state.warnThreshold;
+    document.getElementById('thPreLabel').innerHTML = state.compareMode === 'SAME_DOW'
+      ? '개편 전 동일요일 평균<br/>(2주 기준)'
+      : '개편 전 2주 평균<br/>(12/09~12/22)';
+    document.getElementById('thDeltaLabel').innerHTML = hasPostData
+      ? '개편 전후 증감<br/>(Δ% / Warning)'
+      : '전일 vs 2주기준<br/>(Δ% / Warning)';
+  }
+
+  function renderWarningBanner() {
+    const warned = DATA.items
+      .map(it => ({ item: it, m: computeMetrics(it) }))
+      .filter(x => x.m.isWarning)
+      .sort((a, b) => Math.abs(b.m.deltaPct) - Math.abs(a.m.deltaPct));
+
+    const banner = document.getElementById('warningBanner');
+    if (warned.length === 0) {
+      banner.classList.remove('show');
+      return;
+    }
+    banner.classList.add('show');
+    const isPost = warned[0].m.hasPost;
+    document.getElementById('warningBannerTitle').textContent =
+      `⚠ 트래픽 급변 Warning 감지 (${warned.length}개 랜딩페이지 · ±${state.warnThreshold}% 이상)`;
+    document.getElementById('warningBannerSub').textContent =
+      isPost ? '개편 전(2주) 대비 개편 후 증감폭 초과' : '개편 전(2주 기준) 대비 전일 급변 감지 (12/23 이후 전후 비교로 자동 전환)';
+
+    const chips = document.getElementById('warningChips');
+    chips.innerHTML = warned.map(x => {
+      const arrow = x.m.deltaPct >= 0 ? '▲' : '▼';
+      return `<button class="warn-chip" data-id="${x.item.id}">
+        <span>${x.item.name}</span>
+        <span style="color:#DC2626;">${arrow} ${fmtPct(x.m.deltaPct)}</span>
+      </button>`;
+    }).join('');
+    chips.querySelectorAll('.warn-chip').forEach(btn => {
+      btn.addEventListener('click', () => openDrilldown(btn.dataset.id));
+    });
+  }
+
+  function renderKpis() {
+    const mainItem = DATA.items.find(i => i.id === 'main_home');
+    const mainM = computeMetrics(mainItem);
+
+    const directItems = DATA.items.filter(i => i.new_direct && i.id !== 'main_home');
+    const indirectItems = DATA.items.filter(i => !i.new_direct);
+
+    const sumPreDirect = directItems.reduce((s, it) => s + (computeMetrics(it).preAvg14d || 0), 0);
+    const sumPostDirect = mainM.hasPost ? directItems.reduce((s, it) => s + (computeMetrics(it).postAvg || 0), 0) : null;
+
+    const sumPreIndirect = indirectItems.reduce((s, it) => s + (computeMetrics(it).preAvg14d || 0), 0);
+    const sumPostIndirect = mainM.hasPost ? indirectItems.reduce((s, it) => s + (computeMetrics(it).postAvg || 0), 0) : null;
+
+    const warnCount = DATA.items.filter(i => computeMetrics(i).isWarning).length;
+
+    const deltaHtml = (pre, post) => {
+      if (post === null || !pre) return `<span class="badge neutral">12/23 이후 집계</span>`;
+      const pct = ((post - pre) / pre) * 100;
+      const cls = Math.abs(pct) >= state.warnThreshold ? 'warning' : (pct >= 0 ? 'up' : 'down');
+      return `<span class="badge ${cls}">${Math.abs(pct) >= state.warnThreshold ? '⚠ ' : ''}${fmtPct(pct)} (후 ${fmt(post)})</span>`;
+    };
+
+    document.getElementById('kpiGrid').innerHTML = `
+      <div class="kpi-card accent-red">
+        <div class="kpi-top">
+          <span class="kpi-label">기준 메인 (m.kcar.com) 2주 일평균</span>
+          <span class="badge neutral">${state.platform}</span>
+        </div>
+        <div class="kpi-val">${fmt(mainM.preAvg14d)}</div>
+        <div class="kpi-sub">
+          <span>전일 ${fmt(mainM.prevVal)} · 오늘 ${fmt(mainM.todayVal)}</span>
+          ${deltaHtml(mainM.preAvg14d, mainM.postAvg)}
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">통합메인 직결 (${directItems.length}종) 2주 일평균 합</span>
+          <span class="badge direct">Direct</span>
+        </div>
+        <div class="kpi-val">${fmt(sumPreDirect)}</div>
+        <div class="kpi-sub">
+          <span>검색·직거래·렌트·내차팔기·마이카·바이크</span>
+          ${deltaHtml(sumPreDirect, sumPostDirect)}
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">1-Depth 하위 이동 (${indirectItems.length}종) 합</span>
+          <span class="badge indirect">이탈 주의</span>
+        </div>
+        <div class="kpi-val">${fmt(sumPreIndirect)}</div>
+        <div class="kpi-sub">
+          <span>내차사기홈·기획전·할부리스·KW·후기</span>
+          ${deltaHtml(sumPreIndirect, sumPostIndirect)}
+        </div>
+      </div>
+
+      <div class="kpi-card ${warnCount > 0 ? 'kpi-warn' : ''}">
+        <div class="kpi-top">
+          <span class="kpi-label">Warning 급변 항목 (±${state.warnThreshold}% 이상)</span>
+          <span class="badge ${warnCount > 0 ? 'warning' : 'up'}">${warnCount > 0 ? '⚠ 경고' : '정상'}</span>
+        </div>
+        <div class="kpi-val" style="color:${warnCount > 0 ? '#DC2626' : '#0E9F6E'};">${warnCount}건</div>
+        <div class="kpi-sub">
+          <span>${mainM.hasPost ? '개편 전후 비교 기준' : '전일 vs 2주 기준 (오픈 전)'}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderSeriesChips() {
+    const wrap = document.getElementById('seriesChips');
+    wrap.innerHTML = DATA.items.map((item, idx) => {
+      const color = PALETTE[idx % PALETTE.length];
+      const active = state.selectedIds.has(item.id);
+      return `<button class="series-chip ${active ? 'selected' : ''}" data-id="${item.id}">
+        <span class="chip-dot" style="background:${active ? color : '#CBD5E1'}"></span>
+        ${item.name}
+      </button>`;
+    }).join('');
+    wrap.querySelectorAll('.series-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.id;
+        if (state.selectedIds.has(id)) {
+          if (state.selectedIds.size > 1) state.selectedIds.delete(id);
+        } else {
+          state.selectedIds.add(id);
+        }
+        renderSeriesChips();
+        renderTrendChart();
+      });
+    });
+  }
+
+  function renderTrendChart() {
+    const ctx = document.getElementById('trendChart').getContext('2d');
+    const labels = DATA.dates.map(fmtDateWithDow);
+    const datasets = [];
+    DATA.items.forEach((item, idx) => {
+      if (!state.selectedIds.has(item.id)) return;
+      const color = PALETTE[idx % PALETTE.length];
+      datasets.push({
+        label: item.name,
+        data: getSeries(item),
+        borderColor: color,
+        backgroundColor: color + '18',
+        borderWidth: 2.2,
+        pointRadius: 2.8,
+        pointHoverRadius: 5,
+        tension: 0.22
+      });
+    });
+
+    const launchIdx = DATA.dates.indexOf(LAUNCH_DATE);
+    const annotations = {};
+    if (launchIdx >= 0) {
+      annotations.launchLine = {
+        type: 'line',
+        xMin: launchIdx,
+        xMax: launchIdx,
+        borderColor: '#E51937',
+        borderWidth: 2.2,
+        borderDash: [5, 4],
+        label: {
+          display: true,
+          content: '12/23(수) 통합메인 오픈',
+          position: 'start',
+          backgroundColor: '#E51937',
+          color: '#fff',
+          font: { size: 11, weight: 'bold' }
+        }
+      };
+    }
+
+    if (trendChartInstance) trendChartInstance.destroy();
+    trendChartInstance = new Chart(ctx, {
+      type: 'line',
+      data: { labels, datasets },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11.5 } } },
+          tooltip: { callbacks: { label: (c) => ` ${c.dataset.label}: ${fmt(c.parsed.y)} UV` } },
+          annotation: { annotations }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            grid: { color: '#F1F5F9' },
+            ticks: { callback: (v) => v >= 1000 ? (v / 1000).toFixed(0) + 'k' : v }
+          },
+          x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+        }
+      }
+    });
+  }
+
+  function renderBarChart() {
+    const ctx = document.getElementById('barChart').getContext('2d');
+    const items = getFilteredItems()
+      .filter(i => i.id !== 'main_home')
+      .map(i => ({ item: i, m: computeMetrics(i) }))
+      .sort((a, b) => (b.m.preAvg14d || 0) - (a.m.preAvg14d || 0))
+      .slice(0, 12);
+
+    if (barChartInstance) barChartInstance.destroy();
+    barChartInstance = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: items.map(x => x.item.name.length > 14 ? x.item.name.slice(0, 14) + '…' : x.item.name),
+        datasets: [{
+          label: '2주 일평균 UV',
+          data: items.map(x => Math.round(x.m.preAvg14d || 0)),
+          backgroundColor: items.map(x => x.m.isWarning ? '#DC2626' : (x.item.new_direct ? '#2563EB' : '#F59E0B')),
+          borderRadius: 5
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (c) => {
+                const x = items[c.dataIndex];
+                const warnTxt = x.m.isWarning ? ` [⚠ WARNING ${fmtPct(x.m.deltaPct)}]` : '';
+                return ` 2주 일평균 ${fmt(c.parsed.x)} UV${warnTxt}`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: { beginAtZero: true, grid: { color: '#F1F5F9' }, ticks: { callback: (v) => v >= 1000 ? (v / 1000).toFixed(0) + 'k' : v } },
+          y: { grid: { display: false }, ticks: { font: { size: 11.5 } } }
+        }
+      }
+    });
+  }
+
+  function renderTable() {
+    const items = getFilteredItems();
+    document.getElementById('tableSummaryCount').textContent = `표시 항목: ${items.length}개 랜딩페이지`;
+
+    const tbody = document.getElementById('landingTableBody');
+    tbody.innerHTML = items.map((item) => {
+      const series = getSeries(item);
+      const m = computeMetrics(item);
+
+      let connBadge = `<span class="badge indirect">1-Depth 이동</span>`;
+      if (item.category === '신규 서비스') connBadge = `<span class="badge new-svc">신규 오픈</span>`;
+      else if (item.new_direct) connBadge = `<span class="badge direct">통합메인 직결</span>`;
+
+      let deltaCell = `<span class="badge neutral">-</span>`;
+      if (m.deltaPct !== null) {
+        if (m.isWarning) {
+          const arrow = m.deltaPct >= 0 ? '▲' : '▼';
+          deltaCell = `<span class="badge warning">⚠ ${arrow} ${fmtPct(m.deltaPct)}</span>`;
+        } else {
+          deltaCell = `<span class="badge ${m.deltaPct >= 0 ? 'up' : 'down'}">${fmtPct(m.deltaPct)}</span>`;
+        }
+      } else if (!m.hasPost) {
+        deltaCell = `<span class="badge neutral">대기</span>`;
+      }
+
+      const sparkColor = m.isWarning ? '#DC2626' : (item.new_direct ? '#2563EB' : '#D97706');
+      const rowClasses = [
+        state.drillId === item.id ? 'selected-row' : '',
+        m.isWarning ? 'row-warning' : ''
+      ].join(' ').trim();
+
+      return `
+        <tr data-id="${item.id}" class="${rowClasses}">
+          <td><span class="badge neutral">${item.category}</span></td>
+          <td>
+            <div class="page-name">
+              <span>${item.name}</span>
+              ${m.isWarning ? '<span class="badge warning">WARNING</span>' : ''}
+            </div>
+            <div class="event-code">${item.event_type}</div>
+            <div class="url-text">${item.landing_url}</div>
+          </td>
+          <td>${connBadge}</td>
+          <td class="route-text">
+            <div><span style="color:#94A3B8;">기존:</span> ${item.old_entry}</div>
+            <div><span style="color:#E51937;font-weight:700;">신규:</span> ${item.new_entry}</div>
+          </td>
+          <td class="num"><strong>${fmt(m.preAvg)}</strong></td>
+          <td class="num">${m.postAvg !== null ? `<strong>${fmt(m.postAvg)}</strong>` : '<span style="color:#94A3B8;">-</span>'}</td>
+          <td class="num">${deltaCell}</td>
+          <td class="num">${fmt(m.prevVal)}</td>
+          <td class="num" style="color:#64748B;">${fmt(m.todayVal)}</td>
+          <td class="num">${buildSparklineSvg(series.slice(0, state.excludePartial ? -1 : undefined), sparkColor)}</td>
+        </tr>
+      `;
+    }).join('');
+
+    tbody.querySelectorAll('tr').forEach(tr => {
+      tr.addEventListener('click', () => openDrilldown(tr.dataset.id));
+    });
+  }
+
+  function openDrilldown(id) {
+    state.drillId = id;
+    const item = DATA.items.find(i => i.id === id);
+    if (!item) return;
+
+    const panel = document.getElementById('drilldownPanel');
+    panel.classList.add('open');
+
+    const m = computeMetrics(item);
+    const badge = document.getElementById('drillBadge');
+    badge.className = 'badge ' + (m.isWarning ? 'warning' : (item.new_direct ? 'direct' : 'indirect'));
+    badge.textContent = m.isWarning ? `⚠ WARNING (${fmtPct(m.deltaPct)})` : (item.new_direct ? '통합메인 직결' : '1-Depth 하위 이동');
+
+    document.getElementById('drillTitle').textContent = item.name;
+    document.getElementById('drillSubtitle').textContent = `이벤트: ${item.event_type}  |  랜딩 URL: ${item.landing_url}  |  ${item.note}`;
+
+    const labels = DATA.dates.map(fmtDateWithDow);
+    const pWeb = (item.daily_platforms && item.daily_platforms.Web) || [];
+    const pAnd = (item.daily_platforms && item.daily_platforms.Android) || [];
+    const pIos = (item.daily_platforms && item.daily_platforms.iOS) || [];
+
+    const ctx = document.getElementById('drillChart').getContext('2d');
+    if (drillChartInstance) drillChartInstance.destroy();
+    drillChartInstance = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          { label: 'Total', data: item.daily_total, borderColor: '#FFFFFF', borderWidth: 2.4, tension: 0.22, pointRadius: 2.5 },
+          { label: 'Web', data: pWeb, borderColor: '#60A5FA', borderWidth: 1.8, tension: 0.22, pointRadius: 1.5 },
+          { label: 'Android', data: pAnd, borderColor: '#34D399', borderWidth: 1.8, tension: 0.22, pointRadius: 1.5 },
+          { label: 'iOS', data: pIos, borderColor: '#FBBF24', borderWidth: 1.8, tension: 0.22, pointRadius: 1.5 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { position: 'bottom', labels: { color: '#CBD5E1', boxWidth: 10, font: { size: 11 } } } },
+        scales: {
+          y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.08)' }, ticks: { color: '#94A3B8' } },
+          x: { grid: { display: false }, ticks: { color: '#94A3B8', font: { size: 10.5 } } }
+        }
+      }
+    });
+
+    const avgAll = (arr) => {
+      const valid = arr.slice(0, state.excludePartial ? -1 : undefined);
+      return valid.length ? valid.reduce((a, b) => a + Number(b || 0), 0) / valid.length : 0;
+    };
+    const aTot = avgAll(item.daily_total), aWeb = avgAll(pWeb), aAnd = avgAll(pAnd), aIos = avgAll(pIos);
+
+    document.getElementById('drillStatsBox').innerHTML = `
+      <div style="font-size:12.5px; font-weight:700; color:#E2E8F0; margin-bottom:10px;">플랫폼별 2주 일평균 UV 요약</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:12.5px;">
+        <div style="background:rgba(255,255,255,0.05);padding:10px;border-radius:8px;">
+          <div style="color:#94A3B8;">전체 (Total)</div>
+          <div style="font-size:19px;font-weight:800;margin-top:2px;">${fmt(aTot)}</div>
+          <div style="color:#CBD5E1;font-size:11.5px;">전일 ${fmt(m.prevVal)} / 오늘 ${fmt(m.todayVal)}</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.05);padding:10px;border-radius:8px;">
+          <div style="color:#60A5FA;">Web</div>
+          <div style="font-size:19px;font-weight:800;margin-top:2px;">${fmt(aWeb)}</div>
+          <div style="color:#CBD5E1;font-size:11.5px;">비중 ${aTot ? ((aWeb / aTot) * 100).toFixed(1) : 0}%</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.05);padding:10px;border-radius:8px;">
+          <div style="color:#34D399;">Android App</div>
+          <div style="font-size:19px;font-weight:800;margin-top:2px;">${fmt(aAnd)}</div>
+          <div style="color:#CBD5E1;font-size:11.5px;">비중 ${aTot ? ((aAnd / aTot) * 100).toFixed(1) : 0}%</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.05);padding:10px;border-radius:8px;">
+          <div style="color:#FBBF24;">iOS App</div>
+          <div style="font-size:19px;font-weight:800;margin-top:2px;">${fmt(aIos)}</div>
+          <div style="color:#CBD5E1;font-size:11.5px;">비중 ${aTot ? ((aIos / aTot) * 100).toFixed(1) : 0}%</div>
+        </div>
+      </div>
+      <div style="margin-top:12px;font-size:12px;color:#CBD5E1;line-height:1.6;">
+        • <strong>기존 진입:</strong> ${item.old_entry}<br/>
+        • <strong>신규 진입:</strong> ${item.new_entry}
+      </div>
+    `;
+
+    renderTable();
+    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function renderGateClicks() {
+    const wrap = document.getElementById('gateClicksGrid');
+    const hasPost = DATA.dates.some(d => d >= LAUNCH_DATE);
+    wrap.innerHTML = (DATA.gate_clicks || []).map(g => {
+      const series = g.daily_total || [];
+      const postVals = [];
+      DATA.dates.forEach((d, i) => {
+        if (d >= LAUNCH_DATE && !(state.excludePartial && i === DATA.dates.length - 1)) {
+          postVals.push(Number(series[i] || 0));
+        }
+      });
+      const postAvg = postVals.length ? postVals.reduce((a, b) => a + b, 0) / postVals.length : null;
+      return `
+        <div class="gate-item">
+          <div class="gate-item-name">${g.name.replace('통합메인] ', '')}</div>
+          <div class="gate-item-val">${hasPost && postAvg !== null ? fmt(postAvg) : fmt(g.total_period_uv)}</div>
+          <div class="gate-item-sub">${hasPost && postAvg !== null ? '개편 후 일평균 UV' : '기간 누적 (QA/오픈 전)'}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function refreshFromAmplitude(mode = 'Incremental') {
+    const btn = document.getElementById('btnRefreshLive');
+    const lbl = btn.querySelector('.btn-label');
+
+    // Hosted on GitHub Pages / eBiz DataLab: reload latest auto-synced JSON with cache-busting
+    if (!isLocalServer) {
+      if (!isHttp) {
+        showToast('로컬 파일로 열려 있습니다. [대시보드_실행.bat] 또는 Ebiz데이터랩에서 열면 최신 데이터를 바로 조회할 수 있습니다.', 4000);
+        return;
+      }
+      btn.disabled = true;
+      btn.classList.add('loading');
+      lbl.textContent = '최신 데이터 불러오는 중...';
+      try {
+        const resp = await fetch(`./data/amplitude_uv_data.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        DATA = await resp.json();
+        renderAll();
+        if (state.drillId) openDrilldown(state.drillId);
+        showToast(`클라우드 최신 데이터 동기화 완료 (${DATA.meta.generated_at})`);
+      } catch (err) {
+        showToast(`불러오기 실패: ${err.message}`, 3500);
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('loading');
+        lbl.textContent = '조회 (최신 갱신)';
+      }
+      return;
+    }
+
+    btn.disabled = true;
+    btn.classList.add('loading');
+    lbl.textContent = mode === 'TodayOnly' ? '당일 조회 중...' : '증분 조회 중...';
+
+    try {
+      const resp = await fetch(`/api/refresh?mode=${encodeURIComponent(mode)}`, { cache: 'no-store' });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const fresh = await resp.json();
+      if (fresh.error) throw new Error(fresh.error);
+      DATA = fresh;
+      renderAll();
+      if (state.drillId) openDrilldown(state.drillId);
+      showToast(`Amplitude 최신 데이터 반영 완료 (${DATA.meta.last_query_range || '갱신됨'})`);
+    } catch (err) {
+      showToast(`조회 실패: ${err.message}`, 4000);
+    } finally {
+      btn.disabled = false;
+      btn.classList.remove('loading');
+      lbl.textContent = '조회 (신규·당일)';
+    }
+  }
+
+  function renderDailyMatrix() {
+    document.getElementById('appendixWarnPct').textContent = state.warnThreshold;
+    const dates = DATA.dates || [];
+    const idxOrder = dates.map((_, i) => i);
+    if (state.matrixLatestFirst) idxOrder.reverse();
+
+    const thead = `<thead><tr>
+      <th class="sticky-col">랜딩페이지 (${state.platform})</th>
+      <th>2주 평균</th>
+      ${idxOrder.map(i => {
+        const d = dates[i];
+        const isPost = d >= LAUNCH_DATE;
+        return `<th class="${isPost ? 'post-col' : ''}">${fmtDateWithDow(d)}${isPost ? ' ★' : ''}</th>`;
+      }).join('')}
+    </tr></thead>`;
+
+    const items = getFilteredItems();
+    const tbody = `<tbody>${items.map(item => {
+      const s = getSeries(item);
+      const m = computeMetrics(item);
+      const baseAvg = m.preAvg14d || 0;
+      const cells = idxOrder.map(i => {
+        const d = dates[i];
+        const val = Number(s[i] || 0);
+        const isPost = d >= LAUNCH_DATE;
+        const isToday = i === dates.length - 1;
+        let isCellWarn = false;
+        if (!isToday && baseAvg >= 50) {
+          const diffPct = ((val - baseAvg) / baseAvg) * 100;
+          if (Math.abs(diffPct) >= state.warnThreshold) isCellWarn = true;
+        }
+        const cls = [isPost ? 'cell-post' : '', isCellWarn ? 'cell-warn' : ''].join(' ').trim();
+        return `<td class="${cls}">${fmt(val)}</td>`;
+      }).join('');
+      return `<tr>
+        <td class="sticky-col"><strong>${item.name}</strong></td>
+        <td style="font-weight:700;background:#F8FAFC;">${fmt(baseAvg)}</td>
+        ${cells}
+      </tr>`;
+    }).join('')}</tbody>`;
+
+    document.getElementById('dailyMatrixTable').innerHTML = thead + tbody;
+
+    const logs = DATA.run_logs || [];
+    const logWrap = document.getElementById('runLogList');
+    if (logs.length === 0) {
+      logWrap.innerHTML = `<span class="runlog-chip">최근 수집: ${DATA.meta.generated_at} (${DATA.meta.last_query_range || 'Initial'}) · 보유 ${dates.length}일</span>`;
+    } else {
+      logWrap.innerHTML = logs.slice(0, 8).map(l => {
+        const isCloud = String(l.source || '').includes('GitHub');
+        return `<span class="runlog-chip ${isCloud ? 'cloud' : ''}">
+          <strong>${isCloud ? '☁ Cloud' : '💻 PC'}</strong>
+          <span>${l.timestamp}</span>
+          <span>(${l.queried_range})</span>
+          <span style="font-weight:700;">${l.status}</span>
+        </span>`;
+      }).join('');
+    }
+  }
+
+  function exportCsv() {
+    const headers = ['구분', '랜딩페이지명', 'Amplitude이벤트', '통합메인직결', 'Warning여부', '증감률(%)', '랜딩URL', ...DATA.dates];
+    const rows = DATA.items.map(it => {
+      const s = getSeries(it);
+      const m = computeMetrics(it);
+      return [
+        it.category, it.name, it.event_type, it.new_direct ? '직결' : '1-Depth이동',
+        m.isWarning ? 'WARNING' : 'OK', m.deltaPct !== null ? m.deltaPct.toFixed(1) : '',
+        it.landing_url, ...s
+      ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',');
+    });
+    const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `kcar_main_traffic_${state.platform}_${DATA.meta.end_date}.csv`;
+    a.click();
+  }
+
+  function renderAll() {
+    renderHeaderMeta();
+    renderWarningBanner();
+    renderKpis();
+    renderSeriesChips();
+    renderTrendChart();
+    renderBarChart();
+    renderTable();
+    renderGateClicks();
+    renderDailyMatrix();
+  }
+
+  // Event Listeners
+  document.querySelectorAll('[data-platform]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-platform]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.platform = btn.dataset.platform;
+      renderAll();
+    });
+  });
+
+  document.querySelectorAll('[data-compare]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-compare]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.compareMode = btn.dataset.compare;
+      renderAll();
+    });
+  });
+
+  document.querySelectorAll('[data-warn]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-warn]').forEach(b => b.classList.remove('active-warn'));
+      btn.classList.add('active-warn');
+      state.warnThreshold = Number(btn.dataset.warn);
+      renderAll();
+    });
+  });
+
+  document.querySelectorAll('[data-scope]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-scope]').forEach(b => b.classList.remove('active-red'));
+      btn.classList.add('active-red');
+      state.scope = btn.dataset.scope;
+      renderBarChart();
+      renderTable();
+    });
+  });
+
+  document.querySelectorAll('[data-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = btn.dataset.preset;
+      if (p === 'TOP_MENU') state.selectedIds = new Set(['car_search', 'direct_main', 'buy_home', 'rent_used', 'sell_home', 'mycar_main']);
+      if (p === 'EVENTS') state.selectedIds = new Set(['promo_weekly', 'promo_direct_list', 'promo_timedeal', 'promo_rent_spc', 'promo_theme']);
+      if (p === 'SERVICES') state.selectedIds = new Set(['svc_ready_car', 'svc_lease', 'svc_installment', 'svc_warranty', 'svc_review']);
+      if (p === 'RENT') state.selectedIds = new Set(['rent_used', 'rent_new', 'promo_rent_spc']);
+      renderSeriesChips();
+      renderTrendChart();
+    });
+  });
+
+  document.getElementById('chkExcludePartial').addEventListener('change', (e) => {
+    state.excludePartial = e.target.checked;
+    renderAll();
+  });
+
+  const chkAuto = document.getElementById('chkAutoToday');
+  chkAuto.checked = state.autoToday;
+  chkAuto.addEventListener('change', (e) => {
+    state.autoToday = e.target.checked;
+    localStorage.setItem('kcar_auto_today', state.autoToday ? '1' : '0');
+    showToast(state.autoToday ? '다음 방문부터 당일 수치를 자동 조회합니다.' : '수동 조회 모드로 전환되었습니다.');
+  });
+
+  document.getElementById('btnRefreshLive').addEventListener('click', () => refreshFromAmplitude('Incremental'));
+  document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+  document.getElementById('btnCloseDrill').addEventListener('click', () => {
+    state.drillId = null;
+    document.getElementById('drilldownPanel').classList.remove('open');
+    renderTable();
+  });
+
+  document.getElementById('btnMatrixLatestFirst').addEventListener('click', () => {
+    state.matrixLatestFirst = true;
+    document.getElementById('btnMatrixLatestFirst').classList.add('active');
+    document.getElementById('btnMatrixChrono').classList.remove('active');
+    renderDailyMatrix();
+  });
+  document.getElementById('btnMatrixChrono').addEventListener('click', () => {
+    state.matrixLatestFirst = false;
+    document.getElementById('btnMatrixChrono').classList.add('active');
+    document.getElementById('btnMatrixLatestFirst').classList.remove('active');
+    renderDailyMatrix();
+  });
+
+  renderAll();
+
+  // On GitHub Pages / eBiz DataLab, always load freshest JSON avoiding stale JS cache
+  if (isHttp && !isLocalServer) {
+    document.querySelector('#btnRefreshLive .btn-label').textContent = '조회 (최신 갱신)';
+    fetch(`./data/amplitude_uv_data.json?t=${Date.now()}`, { cache: 'no-store' })
+      .then(r => r.ok ? r.json() : null)
+      .then(fresh => { if (fresh && fresh.dates) { DATA = fresh; renderAll(); } })
+      .catch(() => {});
+  } else if (state.autoToday && isLocalServer) {
+    refreshFromAmplitude('TodayOnly');
+  }
+})();
+</script>
+</body>
+</html>

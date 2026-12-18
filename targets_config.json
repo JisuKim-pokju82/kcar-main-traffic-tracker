@@ -1,0 +1,226 @@
+{
+  "targets": [
+    {
+      "id": "main_home",
+      "category": "기준 메인",
+      "name": "기존 메인 (중고차 메인)",
+      "event_type": "메인페이지 진입",
+      "landing_url": "https://m.kcar.com/",
+      "old_entry": "최초 진입 메인 (m.kcar.com)",
+      "new_entry": "중고차 > 바로가기 >",
+      "new_direct": true,
+      "note": "12/23 이후 통합메인에서 '중고차 바로가기' 클릭 시 진입"
+    },
+    {
+      "id": "car_search",
+      "category": "주요 메뉴",
+      "name": "차량검색 (모바일)",
+      "event_type": "차량검색 페이지 진입 (모바일)",
+      "landing_url": "https://m.kcar.com/bc/search",
+      "old_entry": "상단 검색바 / 하단 탭바(차량검색)",
+      "new_entry": "중고차 > 검색바 + 내차 살 때",
+      "new_direct": true,
+      "note": "신규 통합메인 검색바·내차살때 모두 차량검색으로 랜딩"
+    },
+    {
+      "id": "buy_home",
+      "category": "주요 메뉴",
+      "name": "내차사기 홈서비스",
+      "event_type": "내차사기홈서비스 페이지 진입",
+      "landing_url": "https://m.kcar.com/bc/homeSvc/main",
+      "old_entry": "상단 GNB(내차사기)",
+      "new_entry": "직링크 없음 (중고차 바로가기 경유)",
+      "new_direct": false,
+      "note": "신규 통합메인 내차살때는 차량검색으로 이동"
+    },
+    {
+      "id": "sell_home",
+      "category": "주요 메뉴",
+      "name": "내차팔기 홈서비스",
+      "event_type": "내차팔기홈서비스 페이지 진입",
+      "landing_url": "https://m.kcar.com/sc/HomeSvcMain",
+      "old_entry": "상단 GNB(내차팔기) / 본문 견적받기 배너",
+      "new_entry": "중고차 > 내차 팔 때",
+      "new_direct": true,
+      "note": "기존 상단 GNB·견적받기 배너 동일 랜딩 통합"
+    },
+    {
+      "id": "rent_used",
+      "category": "주요 메뉴",
+      "name": "중고차 렌트 (렌트 메인)",
+      "event_type": "중고차렌트 페이지 진입",
+      "landing_url": "https://m.kcar.com/ur/RentList",
+      "old_entry": "상단 GNB(렌트) / 하단 탭바(렌트) / 중고차렌트 더보기",
+      "new_entry": "렌터카 > 중고차 렌트",
+      "new_direct": true,
+      "note": "기존 렌트 GNB·하단탭·중고차렌트 동일 랜딩 통합"
+    },
+    {
+      "id": "rent_new",
+      "category": "주요 메뉴",
+      "name": "신차 렌트",
+      "event_type": "신차렌트 페이지 진입",
+      "landing_url": "https://m.kcar.com/ur/nwcaRentCarList",
+      "old_entry": "전체메뉴(신차렌트) — 메인 미노출",
+      "new_entry": "렌터카 > 신차 렌트",
+      "new_direct": true,
+      "note": "신규 통합메인 전면 노출 승격"
+    },
+    {
+      "id": "direct_main",
+      "category": "주요 메뉴",
+      "name": "직거래 메인",
+      "event_type": "직거래] 메인페이지 진입",
+      "landing_url": "https://marketm.kcar.com/main",
+      "old_entry": "상단 GNB(직거래)",
+      "new_entry": "중고차 > 직거래 할 때",
+      "new_direct": true,
+      "note": "marketm.kcar.com 직거래 메인"
+    },
+    {
+      "id": "mycar_main",
+      "category": "주요 메뉴",
+      "name": "마이카 메인",
+      "event_type": "마이카] 메인 페이지 진입",
+      "landing_url": "https://m.kcar.com/sc/MyCar/MyCarMain",
+      "old_entry": "상단 GNB(마이카)",
+      "new_entry": "마이카 > 내차 관리 · 시세",
+      "new_direct": true,
+      "note": "마이카 메인 진입 (등록 페이지 진입 별도)"
+    },
+    {
+      "id": "bike_buy",
+      "category": "신규 서비스",
+      "name": "바이크 (12/23 오픈)",
+      "event_type": "바이크] 사기 페이지 진입",
+      "landing_url": "TBD (12/23 오픈 예정)",
+      "old_entry": "없음 (신규 오픈)",
+      "new_entry": "바이크(N) > 직거래 할 때",
+      "new_direct": true,
+      "note": "12/23 오픈 후 URL 업데이트 예정"
+    },
+    {
+      "id": "promo_rent_spc",
+      "category": "이벤트/기획전",
+      "name": "렌트 특가",
+      "event_type": "렌트특가 페이지 진입",
+      "landing_url": "https://m.kcar.com/ur/rentSpcList",
+      "old_entry": "프로모션 칩(렌트 특가) / 본문 렌트특가 더보기",
+      "new_entry": "렌터카 > 렌트 특가",
+      "new_direct": true,
+      "note": "기존 프로모션 칩·본문 더보기 동일 랜딩 통합 (신규메인 직결)"
+    },
+    {
+      "id": "promo_weekly",
+      "category": "이벤트/기획전",
+      "name": "위클리 특가",
+      "event_type": "위클리특가 페이지 진입",
+      "landing_url": "https://m.kcar.com/bc/stockCar/list",
+      "old_entry": "프로모션 칩(위클리 특가)",
+      "new_entry": "직링크 없음 (중고차 바로가기 경유)",
+      "new_direct": false,
+      "note": "12/23 이후 통합메인에서 1-depth 하위로 이동"
+    },
+    {
+      "id": "promo_timedeal",
+      "category": "이벤트/기획전",
+      "name": "무료배송 (홈서비스 타임딜)",
+      "event_type": "타임딜 페이지 진입",
+      "landing_url": "https://m.kcar.com/bc/timedealCar/list",
+      "old_entry": "프로모션 칩(무료배송)",
+      "new_entry": "직링크 없음 (중고차 바로가기 경유)",
+      "new_direct": false,
+      "note": "무료배송 칩 → 타임딜 리스트 랜딩"
+    },
+    {
+      "id": "promo_theme",
+      "category": "이벤트/기획전",
+      "name": "테마기획전 (전기차·HEV / KW3 / KW6)",
+      "event_type": "테마기획전 페이지 진입",
+      "landing_url": "https://m.kcar.com/bc/themeCar/detail",
+      "old_entry": "프로모션 칩 3종(전기차·하이브리드 / KW3 / KW6)",
+      "new_entry": "직링크 없음 (중고차 바로가기 경유)",
+      "new_direct": false,
+      "note": "전기차·HEV, KW3, KW6 기획전 동일 랜딩(/bc/themeCar/detail) 통합"
+    },
+    {
+      "id": "promo_direct_list",
+      "category": "이벤트/기획전",
+      "name": "직거래 차량 보기 (검색 직거래 탭)",
+      "event_type": "차량 검색 (결과 페이지) - 직거래 탭",
+      "landing_url": "https://m.kcar.com/cc/search/CarList",
+      "old_entry": "프로모션 칩(직거래 차량 보기)",
+      "new_entry": "직링크 없음 (중고차 바로가기 경유)",
+      "new_direct": false,
+      "note": "m.kcar.com 내 직거래 차량 목록"
+    },
+    {
+      "id": "svc_ready_car",
+      "category": "주요 서비스",
+      "name": "판매준비차량",
+      "event_type": "판매준비차량 페이지 진입",
+      "landing_url": "https://m.kcar.com/bc/timedealCar/list",
+      "old_entry": "본문 주요서비스(판매준비차량)",
+      "new_entry": "직링크 없음 (중고차 바로가기 경유)",
+      "new_direct": false,
+      "note": "판매준비차량 전용 진입 이벤트"
+    },
+    {
+      "id": "svc_installment",
+      "category": "주요 서비스",
+      "name": "할부",
+      "event_type": "할부 페이지 진입",
+      "landing_url": "https://m.kcar.com/fn/instInfo",
+      "old_entry": "본문 주요서비스(할부·리스) / 전체메뉴",
+      "new_entry": "직링크 없음 (중고차 바로가기 경유)",
+      "new_direct": false,
+      "note": "할부·리스 중 할부 페이지 진입"
+    },
+    {
+      "id": "svc_lease",
+      "category": "주요 서비스",
+      "name": "리스",
+      "event_type": "리스 페이지 진입",
+      "landing_url": "https://m.kcar.com/fn/leseInfo",
+      "old_entry": "본문 주요서비스(할부·리스) / 전체메뉴",
+      "new_entry": "직링크 없음 (중고차 바로가기 경유)",
+      "new_direct": false,
+      "note": "할부·리스 중 리스 페이지 진입"
+    },
+    {
+      "id": "svc_warranty",
+      "category": "주요 서비스",
+      "name": "K Car Warranty (보증서비스)",
+      "event_type": "보증서비스 페이지 진입",
+      "landing_url": "https://m.kcar.com/si/KwGurnteSvc",
+      "old_entry": "본문 주요서비스(K Car Warranty)",
+      "new_entry": "직링크 없음 (중고차 바로가기 경유)",
+      "new_direct": false,
+      "note": "보증서비스 안내 페이지 진입"
+    },
+    {
+      "id": "svc_review",
+      "category": "주요 서비스",
+      "name": "구매후기 (내차사기 고객후기)",
+      "event_type": "내차사기후기 페이지 진입",
+      "landing_url": "https://m.kcar.com/bc/review/BuyCustReview",
+      "old_entry": "본문 주요서비스(구매후기)",
+      "new_entry": "직링크 없음 (중고차 바로가기 경유)",
+      "new_direct": false,
+      "note": "내차사기 고객후기 페이지 진입"
+    }
+  ],
+  "gate_clicks": [
+    { "id": "gate_used_go", "name": "통합메인] 중고차 바로가기 클릭", "event_type": "통합메인] 중고차 바로가기 클릭" },
+    { "id": "gate_search", "name": "통합메인] 차량검색 시도", "event_type": "통합메인] 차량검색 시도" },
+    { "id": "gate_buy", "name": "통합메인] 내차사기 클릭", "event_type": "통합메인] 내차사기 클릭" },
+    { "id": "gate_sell", "name": "통합메인] 내차팔기 클릭", "event_type": "통합메인] 내차팔기 클릭" },
+    { "id": "gate_direct", "name": "통합메인] 직거래 클릭", "event_type": "통합메인] 직거래 클릭" },
+    { "id": "gate_rent_used", "name": "통합메인] 중고차렌트 클릭", "event_type": "통합메인] 중고차렌트 클릭" },
+    { "id": "gate_rent_new", "name": "통합메인] 신차렌트 클릭", "event_type": "통합메인] 신차렌트 클릭" },
+    { "id": "gate_rent_spc", "name": "통합메인] 렌트특가 클릭", "event_type": "통합메인] 렌트특가 클릭" },
+    { "id": "gate_bike", "name": "통합메인] 바이크 클릭", "event_type": "통합메인] 바이크 클릭" },
+    { "id": "gate_mycar", "name": "통합메인] 마이카 클릭", "event_type": "통합메인] 마이카 클릭" },
+    { "id": "gate_banner", "name": "통합메인] 상단빅배너 클릭", "event_type": "통합메인] 상단빅배너 클릭" }
+  ]
+}
