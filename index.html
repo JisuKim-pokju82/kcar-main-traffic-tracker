@@ -289,6 +289,11 @@
       color: #FFFFFF;
       box-shadow: 0 1px 4px rgba(220, 38, 38, 0.35);
     }
+    .badge.nice {
+      background: #0E9F6E;
+      color: #FFFFFF;
+      box-shadow: 0 1px 4px rgba(14, 159, 110, 0.35);
+    }
     .badge.neutral { background: #F1F5F9; color: #475569; }
 
     /* Cards / Sections */
@@ -343,6 +348,11 @@
       box-shadow: inset 4px 0 0 #DC2626;
     }
     tbody tr.row-warning:hover { background: #FFE4E6 !important; }
+    tbody tr.row-nice {
+      background: #ECFDF5 !important;
+      box-shadow: inset 4px 0 0 #0E9F6E;
+    }
+    tbody tr.row-nice:hover { background: #D1FAE5 !important; }
     tbody td { padding: 10px 11px; vertical-align: middle; }
     .page-name { font-weight: 700; color: var(--kcar-dark); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .event-code {
@@ -437,6 +447,11 @@
       color: #DC2626;
       font-weight: 800;
     }
+    .matrix-table tbody td.cell-nice {
+      background: #ECFDF5;
+      color: #059669;
+      font-weight: 800;
+    }
     .matrix-table tbody td.cell-post {
       background: #FAFAFC;
     }
@@ -515,7 +530,7 @@
       </div>
 
       <div class="filter-group">
-        <span class="filter-label">Warning 기준</span>
+        <span class="filter-label">Warning / Nice 기준</span>
         <button class="seg-btn" data-warn="15">±15%</button>
         <button class="seg-btn active-warn" data-warn="20">±20%</button>
         <button class="seg-btn" data-warn="30">±30%</button>
@@ -526,7 +541,8 @@
       <div class="filter-group">
         <span class="filter-label">개편 영향 구분</span>
         <button class="seg-btn active-red" data-scope="ALL">전체 (19)</button>
-        <button class="seg-btn" data-scope="WARNING_ONLY">⚠ Warning 항목만</button>
+        <button class="seg-btn" data-scope="WARNING_ONLY">⚠ Warning (하락)</button>
+        <button class="seg-btn" data-scope="NICE_ONLY">✨ Nice (상승)</button>
         <button class="seg-btn" data-scope="DIRECT">통합메인 직결</button>
         <button class="seg-btn" data-scope="INDIRECT">1-Depth 하위 이동</button>
         <button class="seg-btn" data-scope="MAIN_MENU">주요 메뉴</button>
@@ -592,7 +608,7 @@
       <div class="card-header">
         <div>
           <div class="card-title">2주 일평균 UV 순위 & 개편 영향</div>
-          <div class="card-desc">파랑: 통합메인 직결 / 주황: 1-Depth 하위 이동 / 빨강: Warning 급변</div>
+          <div class="card-desc">파랑: 통합메인 직결 / 주황: 1-Depth 하위 이동 / 빨강: Warning 급감 / 초록: Nice 급증</div>
         </div>
       </div>
       <div class="chart-box-sm"><canvas id="barChart"></canvas></div>
@@ -604,7 +620,7 @@
     <div class="card-header">
       <div>
         <div class="card-title">랜딩페이지별 개편 전후 UV 트래킹 테이블 (개편 전 2주 기준: 12/09 ~ 12/22)</div>
-        <div class="card-desc">전후 증감폭(개편 전에는 전일 vs 2주 기준)이 Warning 임계값(±<span id="descWarnPct">20</span>%) 이상이면 <strong>붉은색 경고</strong>로 강조됩니다.</div>
+        <div class="card-desc">기준 대비 -<span id="descWarnPct">20</span>% 이하 하락 시 <strong>붉은색 Warning</strong>, +<span id="descNicePct">20</span>% 이상 상승 시 <strong>초록색 Nice</strong>로 표시됩니다.</div>
       </div>
       <div id="tableSummaryCount" style="font-size:12.5px; color:var(--muted); font-weight:600;"></div>
     </div>
@@ -646,7 +662,7 @@
     <div class="card-header">
       <div>
         <div class="card-title">별첨 · 일자별 전체 UV 데이터 매트릭스 &amp; 매일 자동 수집 가동 현황</div>
-        <div class="card-desc">GitHub Actions 클라우드가 PC 없이 매일 3회(00:35 / 08:35 / 14:35 KST) 자동 수집·저장합니다. 2주 평균 대비 ±<span id="appendixWarnPct">20</span>% 이상 급변 셀은 붉은색 표시됩니다.</div>
+        <div class="card-desc">GitHub Actions 클라우드가 PC 없이 매일 3회(00:35 / 08:35 / 14:35 KST) 자동 수집·저장합니다. 2주 평균 대비 -<span id="appendixWarnPct">20</span>% 이하 급감은 붉은색, +<span id="appendixNicePct">20</span>% 이상 급증은 초록색 표시됩니다.</div>
       </div>
       <div class="filter-group">
         <button class="seg-btn active" id="btnMatrixLatestFirst">최신 날짜 먼저</button>
@@ -792,8 +808,9 @@
       ? ((compareTarget - baselineForCompare) / baselineForCompare) * 100
       : null;
 
-    // Exclude brand-new 0-baseline service (bike) from false warning before launch
-    const isWarning = (deltaPct !== null) && (baselineForCompare >= 50) && (Math.abs(deltaPct) >= state.warnThreshold);
+    // Warning = drop only (<= -threshold), Nice = increase (>= +threshold)
+    const isWarning = (deltaPct !== null) && (baselineForCompare >= 50) && (deltaPct <= -state.warnThreshold);
+    const isNice = (deltaPct !== null) && (baselineForCompare >= 50) && (deltaPct >= state.warnThreshold);
 
     return {
       preAvg: baselineForCompare,
@@ -802,6 +819,7 @@
       deltaPct,
       compareType,
       isWarning,
+      isNice,
       prevVal: Number(series[prevIdx] || 0),
       todayVal: Number(series[lastIdx] || 0),
       hasPost: postPairs.length > 0
@@ -811,6 +829,7 @@
   function getFilteredItems() {
     return DATA.items.filter(item => {
       if (state.scope === 'WARNING_ONLY') return computeMetrics(item).isWarning;
+      if (state.scope === 'NICE_ONLY') return computeMetrics(item).isNice;
       if (state.scope === 'DIRECT') return item.new_direct;
       if (state.scope === 'INDIRECT') return !item.new_direct;
       if (state.scope === 'MAIN_MENU') return item.category === '주요 메뉴' || item.category === '기준 메인';
@@ -854,19 +873,20 @@
     document.getElementById('thPrevDate').textContent = fmtDateWithDow(dates[Math.max(0, dates.length - 2)]);
     document.getElementById('thTodayDate').textContent = fmtDateWithDow(dates[dates.length - 1]);
     document.getElementById('descWarnPct').textContent = state.warnThreshold;
+    document.getElementById('descNicePct').textContent = state.warnThreshold;
     document.getElementById('thPreLabel').innerHTML = state.compareMode === 'SAME_DOW'
       ? '개편 전 동일요일 평균<br/>(2주 기준)'
       : '개편 전 2주 평균<br/>(12/09~12/22)';
     document.getElementById('thDeltaLabel').innerHTML = hasPostData
-      ? '개편 전후 증감<br/>(Δ% / Warning)'
-      : '전일 vs 2주기준<br/>(Δ% / Warning)';
+      ? '개편 전후 증감<br/>(Δ% / 상태)'
+      : '전일 vs 2주기준<br/>(Δ% / 상태)';
   }
 
   function renderWarningBanner() {
     const warned = DATA.items
       .map(it => ({ item: it, m: computeMetrics(it) }))
       .filter(x => x.m.isWarning)
-      .sort((a, b) => Math.abs(b.m.deltaPct) - Math.abs(a.m.deltaPct));
+      .sort((a, b) => a.m.deltaPct - b.m.deltaPct);
 
     const banner = document.getElementById('warningBanner');
     if (warned.length === 0) {
@@ -876,16 +896,15 @@
     banner.classList.add('show');
     const isPost = warned[0].m.hasPost;
     document.getElementById('warningBannerTitle').textContent =
-      `⚠ 트래픽 급변 Warning 감지 (${warned.length}개 랜딩페이지 · ±${state.warnThreshold}% 이상)`;
+      `⚠ 트래픽 급감 Warning 감지 (${warned.length}개 랜딩페이지 · -${state.warnThreshold}% 이하)`;
     document.getElementById('warningBannerSub').textContent =
-      isPost ? '개편 전(2주) 대비 개편 후 증감폭 초과' : '개편 전(2주 기준) 대비 전일 급변 감지 (12/23 이후 전후 비교로 자동 전환)';
+      isPost ? '개편 전(2주) 대비 개편 후 하락폭 초과 (상승 항목은 Nice로 별도 표시)' : '개편 전(2주 기준) 대비 전일 급감 감지 (12/23 이후 전후 비교로 자동 전환)';
 
     const chips = document.getElementById('warningChips');
     chips.innerHTML = warned.map(x => {
-      const arrow = x.m.deltaPct >= 0 ? '▲' : '▼';
       return `<button class="warn-chip" data-id="${x.item.id}">
         <span>${x.item.name}</span>
-        <span style="color:#DC2626;">${arrow} ${fmtPct(x.m.deltaPct)}</span>
+        <span style="color:#DC2626;">▼ ${fmtPct(x.m.deltaPct)}</span>
       </button>`;
     }).join('');
     chips.querySelectorAll('.warn-chip').forEach(btn => {
@@ -907,12 +926,19 @@
     const sumPostIndirect = mainM.hasPost ? indirectItems.reduce((s, it) => s + (computeMetrics(it).postAvg || 0), 0) : null;
 
     const warnCount = DATA.items.filter(i => computeMetrics(i).isWarning).length;
+    const niceCount = DATA.items.filter(i => computeMetrics(i).isNice).length;
 
     const deltaHtml = (pre, post) => {
       if (post === null || !pre) return `<span class="badge neutral">12/23 이후 집계</span>`;
       const pct = ((post - pre) / pre) * 100;
-      const cls = Math.abs(pct) >= state.warnThreshold ? 'warning' : (pct >= 0 ? 'up' : 'down');
-      return `<span class="badge ${cls}">${Math.abs(pct) >= state.warnThreshold ? '⚠ ' : ''}${fmtPct(pct)} (후 ${fmt(post)})</span>`;
+      if (pct <= -state.warnThreshold) {
+        return `<span class="badge warning">⚠ ${fmtPct(pct)} (후 ${fmt(post)})</span>`;
+      }
+      if (pct >= state.warnThreshold) {
+        return `<span class="badge nice">✨ Nice ${fmtPct(pct)} (후 ${fmt(post)})</span>`;
+      }
+      const cls = pct >= 0 ? 'up' : 'down';
+      return `<span class="badge ${cls}">${fmtPct(pct)} (후 ${fmt(post)})</span>`;
     };
 
     document.getElementById('kpiGrid').innerHTML = `
@@ -954,12 +980,13 @@
 
       <div class="kpi-card ${warnCount > 0 ? 'kpi-warn' : ''}">
         <div class="kpi-top">
-          <span class="kpi-label">Warning 급변 항목 (±${state.warnThreshold}% 이상)</span>
-          <span class="badge ${warnCount > 0 ? 'warning' : 'up'}">${warnCount > 0 ? '⚠ 경고' : '정상'}</span>
+          <span class="kpi-label">Warning 급감 (-${state.warnThreshold}% 이하)</span>
+          <span class="badge ${warnCount > 0 ? 'warning' : 'nice'}">${warnCount > 0 ? '⚠ 경고' : '정상'}</span>
         </div>
         <div class="kpi-val" style="color:${warnCount > 0 ? '#DC2626' : '#0E9F6E'};">${warnCount}건</div>
         <div class="kpi-sub">
-          <span>${mainM.hasPost ? '개편 전후 비교 기준' : '전일 vs 2주 기준 (오픈 전)'}</span>
+          <span class="badge nice">✨ Nice (+${state.warnThreshold}%↑) ${niceCount}건</span>
+          <span>${mainM.hasPost ? '개편 전후 비교' : '오픈 전 기준'}</span>
         </div>
       </div>
     `;
@@ -1070,7 +1097,7 @@
         datasets: [{
           label: '2주 일평균 UV',
           data: items.map(x => Math.round(x.m.preAvg14d || 0)),
-          backgroundColor: items.map(x => x.m.isWarning ? '#DC2626' : (x.item.new_direct ? '#2563EB' : '#F59E0B')),
+          backgroundColor: items.map(x => x.m.isWarning ? '#DC2626' : (x.m.isNice ? '#0E9F6E' : (x.item.new_direct ? '#2563EB' : '#F59E0B'))),
           borderRadius: 5
         }]
       },
@@ -1084,8 +1111,10 @@
             callbacks: {
               label: (c) => {
                 const x = items[c.dataIndex];
-                const warnTxt = x.m.isWarning ? ` [⚠ WARNING ${fmtPct(x.m.deltaPct)}]` : '';
-                return ` 2주 일평균 ${fmt(c.parsed.x)} UV${warnTxt}`;
+                const tagTxt = x.m.isWarning
+                  ? ` [⚠ WARNING ${fmtPct(x.m.deltaPct)}]`
+                  : (x.m.isNice ? ` [✨ NICE ${fmtPct(x.m.deltaPct)}]` : '');
+                return ` 2주 일평균 ${fmt(c.parsed.x)} UV${tagTxt}`;
               }
             }
           }
@@ -1114,8 +1143,9 @@
       let deltaCell = `<span class="badge neutral">-</span>`;
       if (m.deltaPct !== null) {
         if (m.isWarning) {
-          const arrow = m.deltaPct >= 0 ? '▲' : '▼';
-          deltaCell = `<span class="badge warning">⚠ ${arrow} ${fmtPct(m.deltaPct)}</span>`;
+          deltaCell = `<span class="badge warning">⚠ ▼ ${fmtPct(m.deltaPct)}</span>`;
+        } else if (m.isNice) {
+          deltaCell = `<span class="badge nice">✨ ▲ ${fmtPct(m.deltaPct)}</span>`;
         } else {
           deltaCell = `<span class="badge ${m.deltaPct >= 0 ? 'up' : 'down'}">${fmtPct(m.deltaPct)}</span>`;
         }
@@ -1123,10 +1153,10 @@
         deltaCell = `<span class="badge neutral">대기</span>`;
       }
 
-      const sparkColor = m.isWarning ? '#DC2626' : (item.new_direct ? '#2563EB' : '#D97706');
+      const sparkColor = m.isWarning ? '#DC2626' : (m.isNice ? '#0E9F6E' : (item.new_direct ? '#2563EB' : '#D97706'));
       const rowClasses = [
         state.drillId === item.id ? 'selected-row' : '',
-        m.isWarning ? 'row-warning' : ''
+        m.isWarning ? 'row-warning' : (m.isNice ? 'row-nice' : '')
       ].join(' ').trim();
 
       return `
@@ -1135,7 +1165,7 @@
           <td>
             <div class="page-name">
               <span>${item.name}</span>
-              ${m.isWarning ? '<span class="badge warning">WARNING</span>' : ''}
+              ${m.isWarning ? '<span class="badge warning">WARNING</span>' : (m.isNice ? '<span class="badge nice">NICE</span>' : '')}
             </div>
             <div class="event-code">${item.event_type}</div>
             <div class="url-text">${item.landing_url}</div>
@@ -1170,8 +1200,10 @@
 
     const m = computeMetrics(item);
     const badge = document.getElementById('drillBadge');
-    badge.className = 'badge ' + (m.isWarning ? 'warning' : (item.new_direct ? 'direct' : 'indirect'));
-    badge.textContent = m.isWarning ? `⚠ WARNING (${fmtPct(m.deltaPct)})` : (item.new_direct ? '통합메인 직결' : '1-Depth 하위 이동');
+    badge.className = 'badge ' + (m.isWarning ? 'warning' : (m.isNice ? 'nice' : (item.new_direct ? 'direct' : 'indirect')));
+    badge.textContent = m.isWarning
+      ? `⚠ WARNING (${fmtPct(m.deltaPct)})`
+      : (m.isNice ? `✨ NICE (${fmtPct(m.deltaPct)})` : (item.new_direct ? '통합메인 직결' : '1-Depth 하위 이동'));
 
     document.getElementById('drillTitle').textContent = item.name;
     document.getElementById('drillSubtitle').textContent = `이벤트: ${item.event_type}  |  랜딩 URL: ${item.landing_url}  |  ${item.note}`;
@@ -1322,6 +1354,7 @@
 
   function renderDailyMatrix() {
     document.getElementById('appendixWarnPct').textContent = state.warnThreshold;
+    document.getElementById('appendixNicePct').textContent = state.warnThreshold;
     const dates = DATA.dates || [];
     const idxOrder = dates.map((_, i) => i);
     if (state.matrixLatestFirst) idxOrder.reverse();
@@ -1346,12 +1379,13 @@
         const val = Number(s[i] || 0);
         const isPost = d >= LAUNCH_DATE;
         const isToday = i === dates.length - 1;
-        let isCellWarn = false;
+        let cellStatus = '';
         if (!isToday && baseAvg >= 50) {
           const diffPct = ((val - baseAvg) / baseAvg) * 100;
-          if (Math.abs(diffPct) >= state.warnThreshold) isCellWarn = true;
+          if (diffPct <= -state.warnThreshold) cellStatus = 'cell-warn';
+          else if (diffPct >= state.warnThreshold) cellStatus = 'cell-nice';
         }
-        const cls = [isPost ? 'cell-post' : '', isCellWarn ? 'cell-warn' : ''].join(' ').trim();
+        const cls = [isPost ? 'cell-post' : '', cellStatus].join(' ').trim();
         return `<td class="${cls}">${fmt(val)}</td>`;
       }).join('');
       return `<tr>
@@ -1387,7 +1421,7 @@
       const m = computeMetrics(it);
       return [
         it.category, it.name, it.event_type, it.new_direct ? '직결' : '1-Depth이동',
-        m.isWarning ? 'WARNING' : 'OK', m.deltaPct !== null ? m.deltaPct.toFixed(1) : '',
+        m.isWarning ? 'WARNING' : (m.isNice ? 'NICE' : 'OK'), m.deltaPct !== null ? m.deltaPct.toFixed(1) : '',
         it.landing_url, ...s
       ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',');
     });
