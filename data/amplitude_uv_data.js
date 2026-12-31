@@ -1,6 +1,6 @@
 window.AMPLITUDE_DASHBOARD_DATA = {
   "meta": {
-    "generated_at": "2026-12-31 12:49:34",
+    "generated_at": "2026-12-31 22:23:21",
     "start_date": "20261209",
     "end_date": "20261231",
     "last_query_range": "20261230 ~ 20261231 (Incremental)",
@@ -47,7 +47,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
       "new_entry": "중고차 > 바로가기 >",
       "new_direct": true,
       "note": "12/23 이후 통합메인에서 '중고차 바로가기' 클릭 시 진입",
-      "total_period_uv": 1223697,
+      "total_period_uv": 1238352,
       "daily_total": [
         74601,
         73341,
@@ -70,8 +70,8 @@ window.AMPLITUDE_DASHBOARD_DATA = {
         17356,
         27262,
         34497,
-        32888,
-        14177
+        32898,
+        28822
       ],
       "daily_platforms": {
         "Web": [
@@ -96,8 +96,8 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           12230,
           19627,
           21920,
-          21195,
-          8471
+          21198,
+          17926
         ],
         "Android": [
           25021,
@@ -121,8 +121,8 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           3148,
           4935,
           8328,
-          7662,
-          3800
+          7673,
+          7210
         ],
         "iOS": [
           11326,
@@ -146,8 +146,8 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           2090,
           3022,
           4639,
-          4415,
-          2015
+          4417,
+          3994
         ]
       }
     },
@@ -161,7 +161,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
       "new_entry": "중고차 > 검색바 + 내차 살 때",
       "new_direct": true,
       "note": "신규 통합메인 검색바·내차살때 모두 차량검색으로 랜딩",
-      "total_period_uv": 964222,
+      "total_period_uv": 983937,
       "daily_total": [
         42737,
         41556,
@@ -184,8 +184,8 @@ window.AMPLITUDE_DASHBOARD_DATA = {
         47804,
         42775,
         44178,
-        42706,
-        19205
+        42735,
+        38891
       ],
       "daily_platforms": {
         "Web": [
@@ -211,7 +211,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           13227,
           13504,
           13304,
-          5539
+          11833
         ],
         "Android": [
           20514,
@@ -235,8 +235,8 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           22461,
           20164,
           21243,
-          20276,
-          9524
+          20291,
+          18897
         ],
         "iOS": [
           9283,
@@ -260,8 +260,8 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           10274,
           9447,
           9481,
-          9180,
-          4158
+          9196,
+          8207
         ]
       }
     },
@@ -275,7 +275,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
       "new_entry": "직링크 없음 (중고차 바로가기 경유)",
       "new_direct": false,
       "note": "신규 통합메인 내차살때는 차량검색으로 이동",
-      "total_period_uv": 202622,
+      "total_period_uv": 205042,
       "daily_total": [
         8063,
         7662,
@@ -298,8 +298,8 @@ window.AMPLITUDE_DASHBOARD_DATA = {
         14711,
         10720,
         5090,
-        4948,
-        2041
+        4949,
+        4460
       ],
       "daily_platforms": {
         "Web": [
@@ -325,7 +325,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           3473,
           1930,
           1879,
-          732
+          1698
         ],
         "Android": [
           3232,
@@ -349,8 +349,8 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           6161,
           4554,
           2036,
-          2007,
-          881
+          2008,
+          1845
         ],
         "iOS": [
           1469,
@@ -375,7 +375,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           2718,
           1130,
           1073,
-          430
+          924
         ]
       }
     },
@@ -389,7 +389,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
       "new_entry": "중고차 > 내차 팔 때",
       "new_direct": true,
       "note": "기존 상단 GNB·견적받기 배너 동일 랜딩 통합",
-      "total_period_uv": 47444,
+      "total_period_uv": 48592,
       "daily_total": [
         2878,
         2130,
@@ -412,8 +412,8 @@ window.AMPLITUDE_DASHBOARD_DATA = {
         1781,
         2360,
         2478,
-        2335,
-        880
+        2340,
+        2023
       ],
       "daily_platforms": {
         "Web": [
@@ -439,7 +439,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           1334,
           1365,
           1206,
-          480
+          1095
         ],
         "Android": [
           905,
@@ -463,8 +463,8 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           544,
           662,
           737,
-          730,
-          275
+          735,
+          619
         ],
         "iOS": [
           465,
@@ -489,7 +489,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           376,
           380,
           403,
-          127
+          311
         ]
       }
     },
@@ -503,7 +503,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
       "new_entry": "렌터카 > 중고차 렌트",
       "new_direct": true,
       "note": "기존 렌트 GNB·하단탭·중고차렌트 동일 랜딩 통합",
-      "total_period_uv": 62584,
+      "total_period_uv": 63956,
       "daily_total": [
         2336,
         6366,
@@ -526,8 +526,8 @@ window.AMPLITUDE_DASHBOARD_DATA = {
         2608,
         2714,
         2870,
-        3580,
-        1386
+        3585,
+        2753
       ],
       "daily_platforms": {
         "Web": [
@@ -553,7 +553,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           1433,
           1478,
           2304,
-          529
+          1154
         ],
         "Android": [
           713,
@@ -577,8 +577,8 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           958,
           834,
           943,
-          844,
-          647
+          848,
+          1151
         ],
         "iOS": [
           389,
@@ -602,8 +602,8 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           494,
           455,
           457,
-          438,
-          211
+          439,
+          451
         ]
       }
     },
@@ -617,7 +617,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
       "new_entry": "렌터카 > 신차 렌트",
       "new_direct": true,
       "note": "신규 통합메인 전면 노출 승격",
-      "total_period_uv": 8563,
+      "total_period_uv": 8792,
       "daily_total": [
         283,
         417,
@@ -641,7 +641,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
         543,
         503,
         681,
-        237
+        466
       ],
       "daily_platforms": {
         "Web": [
@@ -667,7 +667,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           230,
           197,
           342,
-          77
+          162
         ],
         "Android": [
           77,
@@ -692,7 +692,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           210,
           223,
           234,
-          123
+          225
         ],
         "iOS": [
           54,
@@ -717,7 +717,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           103,
           83,
           105,
-          37
+          80
         ]
       }
     },
@@ -731,7 +731,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
       "new_entry": "중고차 > 직거래 할 때",
       "new_direct": true,
       "note": "marketm.kcar.com 직거래 메인",
-      "total_period_uv": 325439,
+      "total_period_uv": 330359,
       "daily_total": [
         24445,
         18989,
@@ -754,8 +754,8 @@ window.AMPLITUDE_DASHBOARD_DATA = {
         11297,
         11196,
         11552,
-        11049,
-        5809
+        11133,
+        10645
       ],
       "daily_platforms": {
         "Web": [
@@ -780,8 +780,8 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           10705,
           10651,
           10909,
-          10485,
-          5562
+          10569,
+          10135
         ],
         "Android": [
           456,
@@ -806,7 +806,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           371,
           459,
           402,
-          176
+          365
         ],
         "iOS": [
           165,
@@ -831,7 +831,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           179,
           186,
           165,
-          73
+          148
         ]
       }
     },
@@ -845,7 +845,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
       "new_entry": "마이카 > 내차 관리 · 시세",
       "new_direct": true,
       "note": "마이카 메인 진입 (등록 페이지 진입 별도)",
-      "total_period_uv": 17073,
+      "total_period_uv": 17457,
       "daily_total": [
         845,
         691,
@@ -869,7 +869,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
         947,
         1079,
         882,
-        406
+        790
       ],
       "daily_platforms": {
         "Web": [
@@ -895,7 +895,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           166,
           257,
           169,
-          68
+          123
         ],
         "Android": [
           467,
@@ -920,7 +920,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           546,
           565,
           479,
-          220
+          447
         ],
         "iOS": [
           212,
@@ -945,7 +945,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           247,
           274,
           242,
-          123
+          228
         ]
       }
     },
@@ -959,7 +959,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
       "new_entry": "바이크(N) > 직거래 할 때",
       "new_direct": true,
       "note": "12/23 오픈 후 URL 업데이트 예정",
-      "total_period_uv": 9996,
+      "total_period_uv": 10257,
       "daily_total": [
         0,
         0,
@@ -983,7 +983,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
         568,
         580,
         531,
-        195
+        456
       ],
       "daily_platforms": {
         "Web": [
@@ -1009,7 +1009,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           95,
           118,
           123,
-          38
+          95
         ],
         "Android": [
           0,
@@ -1034,7 +1034,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           333,
           327,
           282,
-          117
+          257
         ],
         "iOS": [
           0,
@@ -1059,7 +1059,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           142,
           135,
           128,
-          40
+          106
         ]
       }
     },
@@ -1073,7 +1073,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
       "new_entry": "렌터카 > 렌트 특가",
       "new_direct": true,
       "note": "기존 프로모션 칩·본문 더보기 동일 랜딩 통합 (신규메인 직결)",
-      "total_period_uv": 26564,
+      "total_period_uv": 27783,
       "daily_total": [
         1066,
         1423,
@@ -1096,8 +1096,8 @@ window.AMPLITUDE_DASHBOARD_DATA = {
         1019,
         1044,
         1194,
-        1207,
-        3390
+        1211,
+        4605
       ],
       "daily_platforms": {
         "Web": [
@@ -1123,7 +1123,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           458,
           510,
           504,
-          219
+          458
         ],
         "Android": [
           375,
@@ -1147,8 +1147,8 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           430,
           360,
           449,
-          457,
-          2722
+          459,
+          3547
         ],
         "iOS": [
           191,
@@ -1172,8 +1172,8 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           210,
           228,
           237,
-          249,
-          450
+          251,
+          602
         ]
       }
     },
@@ -1187,7 +1187,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
       "new_entry": "직링크 없음 (중고차 바로가기 경유)",
       "new_direct": false,
       "note": "12/23 이후 통합메인에서 1-depth 하위로 이동",
-      "total_period_uv": 88484,
+      "total_period_uv": 89872,
       "daily_total": [
         4143,
         3682,
@@ -1210,8 +1210,8 @@ window.AMPLITUDE_DASHBOARD_DATA = {
         2323,
         2507,
         9422,
-        3451,
-        1290
+        3453,
+        2676
       ],
       "daily_platforms": {
         "Web": [
@@ -1236,8 +1236,8 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           1183,
           1416,
           1975,
-          1551,
-          565
+          1552,
+          1289
         ],
         "Android": [
           1822,
@@ -1261,8 +1261,8 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           792,
           747,
           6234,
-          1393,
-          526
+          1394,
+          986
         ],
         "iOS": [
           595,
@@ -1287,7 +1287,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           349,
           1249,
           521,
-          201
+          404
         ]
       }
     },
@@ -1301,7 +1301,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
       "new_entry": "직링크 없음 (중고차 바로가기 경유)",
       "new_direct": false,
       "note": "무료배송 칩 → 타임딜 리스트 랜딩",
-      "total_period_uv": 29331,
+      "total_period_uv": 29980,
       "daily_total": [
         1450,
         1303,
@@ -1325,7 +1325,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
         1359,
         1405,
         1451,
-        488
+        1137
       ],
       "daily_platforms": {
         "Web": [
@@ -1351,7 +1351,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           811,
           849,
           851,
-          276
+          650
         ],
         "Android": [
           396,
@@ -1376,7 +1376,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           289,
           313,
           319,
-          113
+          270
         ],
         "iOS": [
           266,
@@ -1401,7 +1401,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           262,
           249,
           284,
-          99
+          217
         ]
       }
     },
@@ -1415,7 +1415,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
       "new_entry": "직링크 없음 (중고차 바로가기 경유)",
       "new_direct": false,
       "note": "전기차·HEV, KW3, KW6 기획전 동일 랜딩(/bc/themeCar/detail) 통합",
-      "total_period_uv": 1886,
+      "total_period_uv": 1913,
       "daily_total": [
         255,
         120,
@@ -1439,7 +1439,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
         74,
         89,
         67,
-        21
+        48
       ],
       "daily_platforms": {
         "Web": [
@@ -1465,7 +1465,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           44,
           47,
           44,
-          13
+          26
         ],
         "Android": [
           119,
@@ -1490,7 +1490,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           21,
           29,
           17,
-          7
+          19
         ],
         "iOS": [
           37,
@@ -1515,7 +1515,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           9,
           13,
           6,
-          1
+          3
         ]
       }
     },
@@ -1529,7 +1529,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
       "new_entry": "직링크 없음 (중고차 바로가기 경유)",
       "new_direct": false,
       "note": "m.kcar.com 내 직거래 차량 목록",
-      "total_period_uv": 89146,
+      "total_period_uv": 91032,
       "daily_total": [
         3720,
         3543,
@@ -1552,8 +1552,8 @@ window.AMPLITUDE_DASHBOARD_DATA = {
         4813,
         4058,
         4269,
-        3986,
-        1655
+        3992,
+        3535
       ],
       "daily_platforms": {
         "Web": [
@@ -1579,7 +1579,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           1529,
           1601,
           1545,
-          606
+          1305
         ],
         "Android": [
           1527,
@@ -1603,8 +1603,8 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           2043,
           1683,
           1799,
-          1649,
-          679
+          1654,
+          1506
         ],
         "iOS": [
           826,
@@ -1628,8 +1628,8 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           995,
           852,
           870,
-          796,
-          371
+          797,
+          725
         ]
       }
     },
@@ -1643,7 +1643,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
       "new_entry": "직링크 없음 (중고차 바로가기 경유)",
       "new_direct": false,
       "note": "판매준비차량 전용 진입 이벤트",
-      "total_period_uv": 24368,
+      "total_period_uv": 24866,
       "daily_total": [
         1198,
         1151,
@@ -1666,8 +1666,8 @@ window.AMPLITUDE_DASHBOARD_DATA = {
         984,
         1105,
         1221,
-        1160,
-        470
+        1161,
+        967
       ],
       "daily_platforms": {
         "Web": [
@@ -1693,7 +1693,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           539,
           578,
           567,
-          229
+          470
         ],
         "Android": [
           387,
@@ -1717,8 +1717,8 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           310,
           303,
           376,
-          343,
-          136
+          344,
+          291
         ],
         "iOS": [
           278,
@@ -1743,7 +1743,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           268,
           275,
           258,
-          106
+          213
         ]
       }
     },
@@ -1757,7 +1757,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
       "new_entry": "직링크 없음 (중고차 바로가기 경유)",
       "new_direct": false,
       "note": "할부·리스 중 할부 페이지 진입",
-      "total_period_uv": 6108,
+      "total_period_uv": 6240,
       "daily_total": [
         299,
         339,
@@ -1780,8 +1780,8 @@ window.AMPLITUDE_DASHBOARD_DATA = {
         204,
         303,
         298,
-        261,
-        116
+        262,
+        247
       ],
       "daily_platforms": {
         "Web": [
@@ -1807,7 +1807,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           243,
           229,
           209,
-          81
+          187
         ],
         "Android": [
           50,
@@ -1832,7 +1832,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           37,
           41,
           24,
-          23
+          37
         ],
         "iOS": [
           33,
@@ -1856,8 +1856,8 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           18,
           27,
           30,
-          28,
-          12
+          29,
+          23
         ]
       }
     },
@@ -1871,7 +1871,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
       "new_entry": "직링크 없음 (중고차 바로가기 경유)",
       "new_direct": false,
       "note": "할부·리스 중 리스 페이지 진입",
-      "total_period_uv": 5943,
+      "total_period_uv": 6051,
       "daily_total": [
         376,
         327,
@@ -1895,7 +1895,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
         261,
         267,
         262,
-        84
+        192
       ],
       "daily_platforms": {
         "Web": [
@@ -1921,7 +1921,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           240,
           236,
           228,
-          77
+          169
         ],
         "Android": [
           32,
@@ -1946,7 +1946,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           15,
           18,
           17,
-          4
+          14
         ],
         "iOS": [
           24,
@@ -1971,7 +1971,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           6,
           13,
           17,
-          3
+          9
         ]
       }
     },
@@ -1985,7 +1985,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
       "new_entry": "직링크 없음 (중고차 바로가기 경유)",
       "new_direct": false,
       "note": "보증서비스 안내 페이지 진입",
-      "total_period_uv": 5718,
+      "total_period_uv": 5847,
       "daily_total": [
         313,
         241,
@@ -2009,7 +2009,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
         327,
         283,
         262,
-        79
+        208
       ],
       "daily_platforms": {
         "Web": [
@@ -2035,7 +2035,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           222,
           186,
           175,
-          50
+          134
         ],
         "Android": [
           75,
@@ -2060,7 +2060,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           67,
           60,
           54,
-          24
+          54
         ],
         "iOS": [
           38,
@@ -2085,7 +2085,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           42,
           37,
           34,
-          5
+          20
         ]
       }
     },
@@ -2099,7 +2099,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
       "new_entry": "직링크 없음 (중고차 바로가기 경유)",
       "new_direct": false,
       "note": "내차사기 고객후기 페이지 진입",
-      "total_period_uv": 3004,
+      "total_period_uv": 3069,
       "daily_total": [
         136,
         141,
@@ -2123,7 +2123,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
         144,
         140,
         138,
-        58
+        123
       ],
       "daily_platforms": {
         "Web": [
@@ -2149,7 +2149,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           92,
           96,
           102,
-          33
+          75
         ],
         "Android": [
           42,
@@ -2174,7 +2174,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           40,
           38,
           30,
-          18
+          32
         ],
         "iOS": [
           14,
@@ -2199,7 +2199,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
           12,
           7,
           6,
-          7
+          16
         ]
       }
     }
@@ -2209,7 +2209,7 @@ window.AMPLITUDE_DASHBOARD_DATA = {
       "id": "gate_used_go",
       "name": "통합메인] 중고차 바로가기 클릭",
       "event_type": "통합메인] 중고차 바로가기 클릭",
-      "total_period_uv": 64919,
+      "total_period_uv": 72105,
       "daily_total": [
         2,
         1,
@@ -2232,15 +2232,15 @@ window.AMPLITUDE_DASHBOARD_DATA = {
         3644,
         8606,
         16345,
-        15589,
-        6623
+        15601,
+        13797
       ]
     },
     {
       "id": "gate_search",
       "name": "통합메인] 차량검색 시도",
       "event_type": "통합메인] 차량검색 시도",
-      "total_period_uv": 273383,
+      "total_period_uv": 288341,
       "daily_total": [
         1,
         0,
@@ -2263,15 +2263,15 @@ window.AMPLITUDE_DASHBOARD_DATA = {
         36417,
         32199,
         32685,
-        31716,
-        13742
+        31748,
+        28668
       ]
     },
     {
       "id": "gate_buy",
       "name": "통합메인] 내차사기 클릭",
       "event_type": "통합메인] 내차사기 클릭",
-      "total_period_uv": 69878,
+      "total_period_uv": 69880,
       "daily_total": [
         1,
         0,
@@ -2295,14 +2295,14 @@ window.AMPLITUDE_DASHBOARD_DATA = {
         8349,
         13,
         1,
-        0
+        2
       ]
     },
     {
       "id": "gate_sell",
       "name": "통합메인] 내차팔기 클릭",
       "event_type": "통합메인] 내차팔기 클릭",
-      "total_period_uv": 11075,
+      "total_period_uv": 11731,
       "daily_total": [
         0,
         0,
@@ -2325,15 +2325,15 @@ window.AMPLITUDE_DASHBOARD_DATA = {
         1216,
         1464,
         1418,
-        1321,
-        474
+        1325,
+        1126
       ]
     },
     {
       "id": "gate_direct",
       "name": "통합메인] 직거래 클릭",
       "event_type": "통합메인] 직거래 클릭",
-      "total_period_uv": 4118,
+      "total_period_uv": 4303,
       "daily_total": [
         0,
         0,
@@ -2356,15 +2356,15 @@ window.AMPLITUDE_DASHBOARD_DATA = {
         474,
         436,
         509,
-        451,
-        190
+        453,
+        373
       ]
     },
     {
       "id": "gate_rent_used",
       "name": "통합메인] 중고차렌트 클릭",
       "event_type": "통합메인] 중고차렌트 클릭",
-      "total_period_uv": 10224,
+      "total_period_uv": 10776,
       "daily_total": [
         2,
         0,
@@ -2387,15 +2387,15 @@ window.AMPLITUDE_DASHBOARD_DATA = {
         1371,
         1180,
         1201,
-        1109,
-        428
+        1111,
+        978
       ]
     },
     {
       "id": "gate_rent_new",
       "name": "통합메인] 신차렌트 클릭",
       "event_type": "통합메인] 신차렌트 클릭",
-      "total_period_uv": 3325,
+      "total_period_uv": 3485,
       "daily_total": [
         0,
         0,
@@ -2419,14 +2419,14 @@ window.AMPLITUDE_DASHBOARD_DATA = {
         379,
         360,
         386,
-        141
+        301
       ]
     },
     {
       "id": "gate_rent_spc",
       "name": "통합메인] 렌트특가 클릭",
       "event_type": "통합메인] 렌트특가 클릭",
-      "total_period_uv": 3396,
+      "total_period_uv": 3579,
       "daily_total": [
         0,
         0,
@@ -2449,15 +2449,15 @@ window.AMPLITUDE_DASHBOARD_DATA = {
         450,
         390,
         392,
-        371,
-        150
+        375,
+        329
       ]
     },
     {
       "id": "gate_bike",
       "name": "통합메인] 바이크 클릭",
       "event_type": "통합메인] 바이크 클릭",
-      "total_period_uv": 5118,
+      "total_period_uv": 5341,
       "daily_total": [
         8,
         1,
@@ -2480,15 +2480,15 @@ window.AMPLITUDE_DASHBOARD_DATA = {
         594,
         488,
         487,
-        434,
-        158
+        436,
+        379
       ]
     },
     {
       "id": "gate_mycar",
       "name": "통합메인] 마이카 클릭",
       "event_type": "통합메인] 마이카 클릭",
-      "total_period_uv": 11476,
+      "total_period_uv": 12045,
       "daily_total": [
         1,
         0,
@@ -2511,15 +2511,15 @@ window.AMPLITUDE_DASHBOARD_DATA = {
         1240,
         1511,
         1382,
-        1235,
-        514
+        1237,
+        1081
       ]
     },
     {
       "id": "gate_banner",
       "name": "통합메인] 상단빅배너 클릭",
       "event_type": "통합메인] 상단빅배너 클릭",
-      "total_period_uv": 11050,
+      "total_period_uv": 11631,
       "daily_total": [
         0,
         0,
@@ -2542,12 +2542,20 @@ window.AMPLITUDE_DASHBOARD_DATA = {
         1266,
         1389,
         1467,
-        1291,
-        503
+        1302,
+        1073
       ]
     }
   ],
   "run_logs": [
+    {
+      "timestamp": "2026-12-31 22:23:21 KST",
+      "source": "GitHub Actions Cloud",
+      "mode": "Incremental",
+      "queried_range": "20261230~20261231",
+      "total_dates": 23,
+      "status": "OK"
+    },
     {
       "timestamp": "2026-12-31 12:49:34 KST",
       "source": "GitHub Actions Cloud",
